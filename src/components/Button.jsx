@@ -8,6 +8,8 @@ export default function Button({ children, href, onClick, external = false, full
   const content = (
     <>
       <span>{children}</span>
+      {/* לקוראי מסך: הקישור נפתח בלשונית חדשה */}
+      {external && <span className="visually-hidden">(נפתח בחלון חדש)</span>}
       <Icon name="arrow" size={22} strokeWidth={2.2} />
     </>
   );
@@ -18,7 +20,7 @@ export default function Button({ children, href, onClick, external = false, full
         href={href}
         className={className}
         onClick={onClick}
-        {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       >
         {content}
       </a>

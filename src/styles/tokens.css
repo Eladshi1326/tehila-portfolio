@@ -11,6 +11,7 @@
   --color-hero: #24163a;           /* הרקע הכהה של הפתיח */
   --color-hero-text: #dad0ee;      /* טקסט בהיר בפתיח */
   --color-underline: #9d86ff;      /* הקו מתחת לכותרת הפתיח */
+  --color-focus: var(--color-primary); /* מסגרת הפוקוס של המקלדת (על רקע כהה מקבלת גוון בהיר יותר) */
   --color-bg: #faf8fc;             /* רקע האתר */
   --color-surface: #ffffff;        /* רקע של כרטיסים */
   --color-border: #ece6f4;         /* מסגרות דקות */
@@ -18,7 +19,7 @@
   --color-ink: #1e1630;            /* טקסט ראשי */
   --color-ink-soft: #4a4257;       /* טקסט פסקאות */
   --color-muted: #6b6378;          /* טקסט משני */
-  --color-faint: #7a7287;          /* טקסט קטן בפוטר */
+  --color-faint: #736b80;          /* טקסט קטן בפוטר (ניגודיות 4.8 מול הרקע) */
 
   /* גופן */
   --font: 'Heebo', Arial, sans-serif;

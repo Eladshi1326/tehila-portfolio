@@ -5,6 +5,8 @@ import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { transitionStore } from '../animation/transitionStore.js';
 import { jumpScroll } from '../animation/jumpScroll.js';
+import { scrollBehavior } from '../animation/reducedMotion.js';
+import { focusSection } from '../animation/focus.js';
 
 export default function useScrollOnNavigate() {
   const { pathname, hash } = useLocation();
@@ -20,7 +22,9 @@ export default function useScrollOnNavigate() {
       // מחכים רגע קצר שהעמוד יוצג, ואז גוללים לסקשן
       const id = hash.replace('#', '');
       const timer = setTimeout(() => {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior() });
+        // גם הפוקוס של המקלדת עובר לסקשן
+        focusSection(id);
       }, 60);
       return () => clearTimeout(timer);
     }

@@ -23,7 +23,7 @@ export default function ProjectTile({ project }) {
   };
 
   return (
-    <div className={styles.reveal} data-tile={project.id}>
+    <li className={styles.reveal} data-tile={project.id}>
       <Link to={`/projects/${project.id}`} className={styles.tile} onClick={onClick}>
         <div className={styles.logoArea} data-part="color" style={{ background: project.logoBackground }}>
           <img src={project.logo} alt={`הלוגו של ${project.name}`} />
@@ -35,6 +35,6 @@ export default function ProjectTile({ project }) {
           </div>
         </div>
       </Link>
-    </div>
+    </li>
   );
 }

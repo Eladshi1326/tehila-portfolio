@@ -135,9 +135,11 @@ export default function Loader({ landsOnHero, onDone }) {
   const pct = (v) => `${v}%`;
 
   return (
-    <div ref={rootRef} className={styles.loader} role="status" aria-label="טוען">
+    <div ref={rootRef} className={styles.loader} role="status">
+      {/* לקוראי מסך: הודעה אחת שקטה. המספר שרץ מוסתר מהם, כדי שלא יוקרא שוב ושוב */}
+      <span className="visually-hidden">טוען את האתר</span>
       {/* פס הטעינה: לבן עם איקס, נהיה סגול כשהסגול נכנס */}
-      <div ref={barRef} className={styles.bar}>
+      <div ref={barRef} className={styles.bar} aria-hidden="true">
         <div className={styles.track}>
           <i ref={fillRef} className={styles.fill} />
           <svg className={styles.trackX} viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">

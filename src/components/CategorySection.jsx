@@ -63,11 +63,11 @@ export default function CategorySection({ category, projects }) {
           </div>
         </div>
 
-        <div ref={gridRef} className={styles.grid}>
+        <ul ref={gridRef} className={styles.grid}>
           {projects.map((project) => (
             <ProjectTile key={project.id} project={project} />
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

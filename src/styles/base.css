@@ -72,8 +72,20 @@ p {
   white-space: nowrap;
 }
 
-/* מסגרת פוקוס ברורה לניווט במקלדת */
+/* מסגרת פוקוס ברורה לניווט במקלדת (רק במקלדת, לא בלחיצה בעכבר) */
 :focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
+}
+
+/* אזורים שמקבלים פוקוס רק מהקוד (התוכן הראשי, סקשן שקפצו אליו) בלי מסגרת סביב כל האזור */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* מי שביקש פחות תנועה: קפיצה לסקשן בלי גלילה רכה */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

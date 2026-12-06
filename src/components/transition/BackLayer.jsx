@@ -12,25 +12,37 @@ import { transitionStore } from '../../animation/transitionStore.js';
 import { prefersReducedMotion } from '../../animation/reducedMotion.js';
 import { markRevealed } from '../../animation/revealMemory.js';
 import { jumpScroll } from '../../animation/jumpScroll.js';
+import { focusElement, focusSection } from '../../animation/focus.js';
 import { cloneInfo, lockPage, tileParts, unlockPage, whenLoaded } from '../../animation/cardMorph.js';
 import { animateState, applyState, pageState, placeLogo, tileState } from './morphStates.js';
 import { measureIntro } from './measureIntro.js';
 import MorphLayer from './MorphLayer.jsx';
 
-// אחרי החזרה: אם ביקשו סקשן בדף הבית, גוללים אליו
-function scrollToSection() {
+// אחרי החזרה: אם ביקשו סקשן בדף הבית, גוללים אליו והפוקוס של המקלדת עובר אליו.
+// אם לא, והפוקוס אבד בדרך, הוא חוזר לריבוע של הפרויקט שממנו יצאו
+function scrollToSection(projectId) {
   const id = window.location.hash.replace('#', '');
-  if (!id) return;
+  if (!id) {
+    // מחכים פריים, עד שהריבוע האמיתי שוב גלוי (אי אפשר לשים פוקוס על משהו מוסתר)
+    requestAnimationFrame(() => {
+      const current = document.activeElement;
+      if (!current || current === document.body || current.tagName === 'MAIN') {
+        focusElement(document.querySelector(`main [data-tile="${projectId}"] a`));
+      }
+    });
+    return;
+  }
   requestAnimationFrame(() => {
     document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    focusSection(id);
   });
 }
 
 // סוף החזרה: אפשר שוב לגלול וללחוץ, ואז אם צריך גוללים לסקשן
-function finish() {
+function finish(projectId) {
   unlockPage();
   transitionStore.end();
-  scrollToSection();
+  scrollToSection(projectId);
 }
 
 // הגלילה בדף הבית: לאותו מקום שבו לחצו על הריבוע, או כך שהריבוע יהיה באמצע המסך
@@ -90,7 +102,7 @@ export default function BackLayer({ project, released }) {
     const wrap = document.querySelector(`main [data-tile="${project.id}"]`);
     const card = wrap?.querySelector('a');
     if (!wrap || !card) {
-      finish();
+      finish(project.id);
       return undefined;
     }
     // הריבוע מופיע מיד, בלי לעלות
@@ -104,7 +116,7 @@ export default function BackLayer({ project, released }) {
 
     // מי שביקש פחות תנועה: רק חוזרים למקום של הריבוע, בלי אנימציה
     if (!page.current) {
-      finish();
+      finish(project.id);
       return undefined;
     }
     const n = nodes.current;
@@ -125,7 +137,7 @@ export default function BackLayer({ project, released }) {
     ));
     let cancelled = false;
     Promise.all(running.map((a) => a.finished)).then(() => {
-      if (!cancelled) finish();
+      if (!cancelled) finish(project.id);
     });
     return () => {
       cancelled = true;

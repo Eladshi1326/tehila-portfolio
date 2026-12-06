@@ -18,12 +18,11 @@ export default function ProjectIntro({ project }) {
     '--text': colors.strong,
     '--text-soft': colors.soft,
   };
-  const title = project.title || project.name;
   return (
     <section className={styles.band} style={style} data-shown={unlocked ? 'true' : undefined}>
       <div className={`container ${styles.inner}`}>
         <h1 className={styles.title}>
-          <img className={styles.logo} src={project.logo} alt={title} />
+          <img className={styles.logo} src={project.logo} alt={project.name} />
         </h1>
         <div className={styles.texts}>
           <TypeText text={project.subtitle} className={styles.subtitle} speed={settings.typeTitleSpeed} linger />

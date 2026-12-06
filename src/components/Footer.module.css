@@ -3,37 +3,96 @@
   border-top: 1px solid var(--color-line);
 }
 
-.inner {
+.footer .inner {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 18px;
   padding-top: 36px;
-  padding-bottom: 44px;
-  font-size: 17px;
-  color: var(--color-faint);
+  padding-bottom: 40px;
 }
 
+/* שם, טלפון ומייל באותה שורה, עם קו דק ביניהם */
 .contacts {
   display: flex;
-  gap: 32px;
-  direction: ltr;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 17px;
+  color: var(--color-ink);
 }
 
-.contacts a:hover {
+/* הקו בצד ימין של כל פריט אחרי הראשון (באתר מימין לשמאל) */
+.contacts > * + * {
+  border-right: 1px solid var(--color-line);
+  margin-right: 18px;
+  padding-right: 18px;
+}
+
+.name {
+  font-weight: 800;
+}
+
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.contacts a:hover,
+.links a:hover {
   color: var(--color-primary);
 }
 
+/* זכויות וקישורים משפטיים, בשורה קטנה ושקטה */
+.legal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-size: 15px;
+  color: var(--color-muted);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+
+.links a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (max-width: 760px) {
-  .inner {
-    flex-direction: column;
-    gap: 6px;
+  .footer .inner {
+    align-items: center;
+    text-align: center;
+    gap: 14px;
     padding-top: 24px;
-    padding-bottom: 32px;
-    font-size: 14px;
+    padding-bottom: 28px;
   }
 
+  /* שלושת הפרטים נכנסים בשורה אחת גם במסך צר */
   .contacts {
-    flex-direction: column;
-    gap: 4px;
-    direction: rtl;
+    justify-content: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    font-size: min(13.5px, 3.3vw);
+  }
+
+  .contacts > * + * {
+    margin-right: min(9px, 2.2vw);
+    padding-right: min(9px, 2.2vw);
+  }
+
+  .legal {
+    flex-direction: column-reverse;
+    justify-content: center;
+    font-size: 13px;
+  }
+
+  .links {
+    justify-content: center;
+    gap: 6px 16px;
   }
 }

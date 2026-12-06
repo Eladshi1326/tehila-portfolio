@@ -36,9 +36,45 @@ export function isLight(hex) {
   return contrastWithDark > contrastWithWhite || l > projectIntro.lightLimit;
 }
 
-// צבעי הטקסט שמתאימים לרקע: חזק לכותרת ורך לפסקה
+// הניגודיות בין שני צבעים (1 עד 21). טקסט רגיל צריך לפחות 4.5
+export function contrast(c1, c2) {
+  const [a, b] = [lightness(toRgb(c1)), lightness(toRgb(c2))].sort((x, y) => y - x);
+  return (a + 0.05) / (b + 0.05);
+}
+
+// צבע כמו rgba(255, 255, 255, 0.8) על רקע מסוים: איזה צבע רואים בפועל
+function onBackground(color, bg) {
+  const m = /rgba?\(([^)]+)\)/.exec(String(color));
+  if (!m) return color;
+  const [r, g, b, a = 1] = m[1].split(',').map(Number);
+  return mixColor(bg, `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`, a);
+}
+
+// הניגודיות המינימלית לטקסט רגיל
+const MIN_CONTRAST = 4.5;
+
+// האם הצבע הרך עדיין נקרא טוב על הרקע. אם לא, משתמשים בצבע החזק
+function readableSoft(soft, strong, bg) {
+  return contrast(rgbToHex(onBackground(soft, bg)), bg) >= MIN_CONTRAST ? soft : strong;
+}
+
+// הופך rgb(1,2,3) ל #010203 (צבע שכבר כתוב כ # נשאר כמו שהוא)
+function rgbToHex(color) {
+  const m = /rgb\(([^)]+)\)/.exec(String(color));
+  if (!m) return color;
+  return `#${m[1].split(',').map((v) => Number(v).toString(16).padStart(2, '0')).join('')}`;
+}
+
+// כמה אפשר להחליש טקסט (שקיפות) על הרקע הזה ועדיין לשמור על ניגודיות טובה.
+// alpha: השקיפות הרצויה. אם היא פוגעת בקריאות, הטקסט נשאר מלא (1)
+export function softOpacity(text, bg, alpha) {
+  return contrast(rgbToHex(mixColor(bg, text, alpha)), bg) >= MIN_CONTRAST ? alpha : 1;
+}
+
+// צבעי הטקסט שמתאימים לרקע: חזק לכותרת ורך לפסקה (הרך רק אם הוא עדיין נקרא טוב)
 export function textColorsFor(bg) {
-  return isLight(bg)
-    ? { strong: projectIntro.darkText, soft: projectIntro.darkTextSoft, light: true }
-    : { strong: projectIntro.lightText, soft: projectIntro.lightTextSoft, light: false };
+  const light = isLight(bg);
+  const strong = light ? projectIntro.darkText : projectIntro.lightText;
+  const soft = light ? projectIntro.darkTextSoft : projectIntro.lightTextSoft;
+  return { strong, soft: readableSoft(soft, strong, bg), light };
 }

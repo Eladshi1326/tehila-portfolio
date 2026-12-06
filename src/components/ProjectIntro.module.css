@@ -5,6 +5,8 @@
   align-items: flex-start;
   background: var(--brand);
   color: var(--text);
+  /* מסגרת הפוקוס בצבע הטקסט, שתמיד נקרא טוב על צבע המותג */
+  --color-focus: var(--text);
 }
 
 /* .band .inner: חזק יותר מ .container, שמאפס את הריווח למעלה ולמטה */

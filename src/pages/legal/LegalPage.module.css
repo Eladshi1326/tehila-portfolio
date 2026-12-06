@@ -1,0 +1,96 @@
+/* עמוד משפטי: טקסט נקי וקריא בעמודה אחת */
+.page {
+  padding-top: 64px;
+  padding-bottom: var(--section-gap);
+}
+
+.inner {
+  max-width: 860px;
+}
+
+.title {
+  margin: 0;
+  font-size: 48px;
+  font-weight: 900;
+}
+
+.updated {
+  margin: 10px 0 0;
+  font-size: 16px;
+  color: var(--color-muted);
+}
+
+.intro {
+  margin: 28px 0 0;
+  font-size: 21px;
+  line-height: 1.75;
+}
+
+.section {
+  margin-top: 40px;
+}
+
+.sectionTitle {
+  margin: 0 0 12px;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.text {
+  margin: 0 0 10px;
+  font-size: 18px;
+  line-height: 1.8;
+  color: #2e2640;
+}
+
+/* רשימה עם נקודה סגולה קטנה, כמו ב"מה יש בפרויקט" */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.list li {
+  position: relative;
+  padding-inline-start: 22px;
+  font-size: 18px;
+  line-height: 1.7;
+  color: #2e2640;
+}
+
+.list li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 0.72em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding-top: 36px;
+  }
+
+  .title {
+    font-size: 34px;
+  }
+
+  .intro {
+    font-size: 18px;
+  }
+
+  .sectionTitle {
+    font-size: 21px;
+  }
+
+  .text,
+  .list li {
+    font-size: 16px;
+  }
+}

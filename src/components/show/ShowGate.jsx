@@ -101,14 +101,15 @@ function Wait({ srcs, onReady }) {
       ref={rootRef}
       className={styles.gate}
       role="status"
-      aria-label="טוען את ההדגמה"
       style={{
         background: show.stageStart,
         '--gate-color': loader.barFillColor,
         '--gate-track': loader.barFill,
       }}
     >
-      <div ref={barRef} className={styles.bar}>
+      {/* לקוראי מסך: הודעה אחת שקטה, בלי המספר שרץ */}
+      <span className="visually-hidden">טוען את ההדגמה</span>
+      <div ref={barRef} className={styles.bar} aria-hidden="true">
         <div className={styles.track}>
           <i ref={fillRef} className={styles.fill} />
         </div>

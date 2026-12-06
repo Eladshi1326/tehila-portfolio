@@ -4,9 +4,10 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { show as settings } from '../../data/animations.js';
 import { clamp, ease, lerp, seg as part } from '../../animation/math.js';
-import { mixColor, textColorsFor } from '../../animation/color.js';
+import { mixColor, softOpacity, textColorsFor } from '../../animation/color.js';
 import { prefersReducedMotion } from '../../animation/reducedMotion.js';
 import { jumpScroll } from '../../animation/jumpScroll.js';
+import { focusElement } from '../../animation/focus.js';
 import { getShow } from './getShow.js';
 import { deviceGeometry, finaleLayout } from './geometry.js';
 import { PRESS, cursorSize, devOfSeg, isComputer, planPointer, pointerAt } from './pointer.js';
@@ -76,6 +77,11 @@ function Stage({ project, data }) {
     const device = deviceRef.current;
     const startColors = textColorsFor(settings.stageStart);
     const brandColors = textColorsFor(brand);
+    // כמה אפשר להחליש את שם הפרויקט מעל המכשיר ועדיין לקרוא אותו טוב (על הרקע של ההתחלה ועל צבע המותג)
+    const capDim = {
+      start: softOpacity(startColors.strong, settings.stageStart, 0.75),
+      brand: softOpacity(brandColors.strong, brand, 0.75),
+    };
     let lastName = null;
     let lastBox = '';
     let raf = 0;
@@ -199,6 +205,7 @@ function Stage({ project, data }) {
       stage.style.background = mixColor(settings.stageStart, brand, bgT);
       const colors = bgT > 0.5 ? brandColors : startColors;
       stage.style.color = colors.strong;
+      stage.style.setProperty('--cap-dim', bgT > 0.5 ? capDim.brand : capDim.start);
 
       // המכשיר: לפטופ או מסך שהופך לטלפון
       const gA = S.geomA;
@@ -412,6 +419,8 @@ function Stage({ project, data }) {
     const headerH = header ? header.getBoundingClientRect().height : 0;
     const end = section.getBoundingClientRect().bottom + window.scrollY - headerH;
     jumpScroll(Math.round(end));
+    // גם הפוקוס של המקלדת ממשיך לחלק הבא בעמוד
+    focusElement(section.nextElementSibling);
   };
 
   const renderScreens = (key) =>
@@ -480,7 +489,7 @@ function Stage({ project, data }) {
         </div>
 
         {/* חץ שקט: מדלג על שאר ההדגמה וממשיך בעמוד */}
-        <button type="button" className={styles.skip} onClick={skipShow} aria-label="להמשך העמוד">
+        <button type="button" className={styles.skip} onClick={skipShow} aria-label="דילוג על ההדגמה, להמשך העמוד">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M6 9l6 6 6-6" />
           </svg>

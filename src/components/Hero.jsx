@@ -5,13 +5,16 @@ import { useRef } from 'react';
 import { hero } from '../data/site.js';
 import { heroScroll } from '../data/animations.js';
 import { clamp } from '../animation/math.js';
-import { prefersReducedMotion } from '../animation/reducedMotion.js';
+import { prefersReducedMotion, scrollBehavior } from '../animation/reducedMotion.js';
+import { focusSection } from '../animation/focus.js';
 import useScrollFrame from '../animation/useScrollFrame.js';
 import Button from './Button.jsx';
 import styles from './Hero.module.css';
 
 // תמונת הפתיח. מסך הטעינה משתמש באותה תמונה ובאותו מיקום בדיוק
 export const HERO_IMAGE = '/images/hero.webp';
+// התיאור של התמונה לקוראי מסך
+const HERO_ALT = 'מחשב נייד על שולחן סגול ועל המסך עיצובים של אפליקציה, לידו עציץ ומחברת עם עט';
 
 export default function Hero() {
   const imageRef = useRef(null);
@@ -30,12 +33,14 @@ export default function Hero() {
 
   const scrollToProjects = (event) => {
     event.preventDefault();
-    document.getElementById('sites')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('sites')?.scrollIntoView({ behavior: scrollBehavior() });
+    // גם הפוקוס של המקלדת עובר לפרויקטים
+    focusSection('sites');
   };
 
   return (
     <section className={styles.hero} id="top">
-      <img ref={imageRef} className={styles.image} src={HERO_IMAGE} alt="" fetchPriority="high" />
+      <img ref={imageRef} className={styles.image} src={HERO_IMAGE} alt={HERO_ALT} fetchPriority="high" />
       <div className={styles.fade} />
 
       <div className={`container ${styles.inner}`}>

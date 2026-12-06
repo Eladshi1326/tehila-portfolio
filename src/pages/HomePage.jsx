@@ -7,10 +7,12 @@ import Contact from '../components/Contact.jsx';
 import { categories } from '../data/categories.js';
 import { projects } from '../data/projects.js';
 import { owner } from '../data/site.js';
+import usePageFocus from '../hooks/usePageFocus.js';
 
 export default function HomePage() {
+  usePageFocus();
   useEffect(() => {
-    document.title = `${owner.name} | מעצבת UI/UX`;
+    document.title = `${owner.name} | תיק עבודות`;
   }, []);
 
   return (

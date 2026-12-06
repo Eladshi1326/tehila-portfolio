@@ -10,6 +10,7 @@ import PageTransition from './components/transition/PageTransition.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ProjectPage from './pages/ProjectPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import LegalPage from './pages/legal/LegalPage.jsx';
 import useScrollOnNavigate from './hooks/useScrollOnNavigate.js';
 import useRouteHold from './hooks/useRouteHold.js';
 import { shouldShowLoader, markLoaderSeen, releaseIntroTexts } from './animation/introState.js';
@@ -35,15 +36,19 @@ export default function App() {
 
   return (
     <>
-      <Header />
-      <main>
+      {/* בזמן מסך הטעינה האתר שמאחוריו לא זמין למקלדת ולקוראי מסך */}
+      <Header inert={loading} />
+      <main id="main" tabIndex={-1} inert={loading}>
         <Routes location={shownLocation}>
           <Route path="/" element={<HomePage />} />
           <Route path="/projects/:id" element={<ProjectPage />} />
+          <Route path="/terms" element={<LegalPage key="terms" doc="terms" />} />
+          <Route path="/privacy" element={<LegalPage key="privacy" doc="privacy" />} />
+          <Route path="/accessibility" element={<LegalPage key="accessibility" doc="accessibility" />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
-      <Footer />
+      <Footer inert={loading} />
       <PageTransition />
       {/* כפתור הוואטסאפ הצף מופיע אחרי מסך הטעינה */}
       {!loading && <WhatsAppFloat />}

@@ -37,7 +37,8 @@
 .capProject {
   font-size: 18px;
   font-weight: 700;
-  opacity: 0.75;
+  /* מוחלש קצת, רק כשהניגודיות מול הרקע נשארת טובה (ראו ProjectShow.jsx) */
+  opacity: var(--cap-dim, 0.75);
 }
 
 .capName {
@@ -241,6 +242,12 @@
 
 .skip:hover {
   opacity: 1;
+}
+
+/* במקלדת: החץ מלא ומסגרת הפוקוס בצבע הטקסט של הבמה */
+.skip:focus-visible {
+  opacity: 1;
+  outline-color: currentColor;
 }
 
 /* לחוץ: יורד קצת */

@@ -38,3 +38,10 @@ html[data-transition] [data-float],
 html[data-transition] #a11y-widget-host {
   visibility: hidden;
 }
+
+/* כשהפוטר נכנס למסך, הכפתורים הצפים עולים מעליו (ראו hooks/useLiftFloats.js).
+   translate ולא transform, כדי לא להתנגש בתנועת הלחיצה של הכפתור */
+[data-float],
+#a11y-widget-root {
+  translate: 0 calc(-1 * var(--float-lift, 0px));
+}

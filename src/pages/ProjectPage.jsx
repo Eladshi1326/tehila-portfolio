@@ -11,11 +11,13 @@ import ShowGate from '../components/show/ShowGate.jsx';
 import { prioritizeProject } from '../animation/preloader.js';
 import FadeIn from '../components/FadeIn.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
+import usePageFocus from '../hooks/usePageFocus.js';
 import styles from './ProjectPage.module.css';
 
 export default function ProjectPage() {
   const { id } = useParams();
   const project = getProject(id);
+  usePageFocus();
 
   // המסכים של הפרויקט הזה עוברים לראש התור של הטעינה ברקע
   useEffect(() => {
@@ -23,7 +25,7 @@ export default function ProjectPage() {
   }, [project]);
 
   useEffect(() => {
-    if (project) document.title = `${project.title || project.name} | ${owner.name}`;
+    if (project) document.title = `${project.name} | ${owner.name}`;
   }, [project]);
 
   // כתובת של פרויקט שלא קיים

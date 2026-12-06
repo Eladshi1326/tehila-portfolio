@@ -4,6 +4,8 @@
   height: var(--hero-height);
   background: var(--color-hero);
   overflow: hidden;
+  /* על הרקע הכהה מסגרת הפוקוס בגוון בהיר יותר, כדי שתיראה */
+  --color-focus: var(--color-underline);
 }
 
 /* התמונה ממלאת את כל הפתיח. המיקום (20% משמאל) זהה למסך הטעינה,
