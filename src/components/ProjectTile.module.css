@@ -1,0 +1,104 @@
+/* ריבוע פרויקט */
+.tile {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.tile:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-primary-soft);
+}
+
+.logoArea {
+  height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.logoArea img {
+  max-width: 72%;
+  max-height: 150px;
+  object-fit: contain;
+}
+
+.info {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 28px 28px;
+}
+
+.text {
+  min-width: 0;
+}
+
+.name {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 17px;
+  color: var(--color-muted);
+}
+
+.arrow {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 1024px) {
+  .logoArea {
+    height: 200px;
+  }
+
+  .name {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 760px) {
+  .logoArea {
+    height: 120px;
+    padding: 18px;
+  }
+
+  .logoArea img {
+    max-width: 78%;
+    max-height: 70px;
+  }
+
+  .info {
+    padding: 12px 14px 16px;
+  }
+
+  .name {
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+  }
+
+  .arrow {
+    display: none;
+  }
+}

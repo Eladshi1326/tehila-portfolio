@@ -1,0 +1,16 @@
+# הגדרות לפרסום ב Netlify
+[build]
+  # הפקודה שבונה את האתר
+  command = "npm run build"
+  # התיקייה שמתפרסמת אחרי הבנייה
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# כל כתובת באתר (למשל עמוד פרויקט) נפתחת דרך האתר עצמו,
+# כדי שרענון של עמוד פרויקט לא יחזיר שגיאה
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

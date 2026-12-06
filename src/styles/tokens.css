@@ -1,0 +1,60 @@
+/*
+  כל ההגדרות של העיצוב במקום אחד: צבעים, גדלים, רווחים ועיגולי פינות.
+  שינוי ערך כאן משנה אותו בכל האתר.
+*/
+:root {
+  /* צבעים */
+  --color-primary: #6a4be0;        /* הצבע המוביל: כפתורים, אייקונים, קו בתפריט */
+  --color-primary-dark: #45309e;   /* הצל שמתחת לכפתור */
+  --color-primary-soft: #efeaff;   /* גוון בהיר של הצבע המוביל לרקעים קטנים */
+  --color-primary-text: #4b33b0;   /* טקסט סגול על רקע בהיר */
+  --color-hero: #24163a;           /* הרקע הכהה של הפתיח */
+  --color-hero-text: #dad0ee;      /* טקסט בהיר בפתיח */
+  --color-underline: #9d86ff;      /* הקו מתחת לכותרת הפתיח */
+  --color-bg: #faf8fc;             /* רקע האתר */
+  --color-surface: #ffffff;        /* רקע של כרטיסים */
+  --color-border: #ece6f4;         /* מסגרות דקות */
+  --color-line: #e9e3f2;           /* קווי הפרדה */
+  --color-ink: #1e1630;            /* טקסט ראשי */
+  --color-ink-soft: #4a4257;       /* טקסט פסקאות */
+  --color-muted: #6b6378;          /* טקסט משני */
+  --color-faint: #7a7287;          /* טקסט קטן בפוטר */
+
+  /* גופן */
+  --font: 'Heebo', Arial, sans-serif;
+
+  /* רוחב התוכן */
+  --container: 1600px;
+  --gutter: 40px;
+
+  /* רווחים בין סקשנים */
+  --section-gap: 110px;
+
+  /* עיגולי פינות */
+  --radius-sm: 16px;
+  --radius-md: 24px;
+  --radius-lg: 28px;
+  --radius-xl: 32px;
+
+  /* גובה התפריט העליון */
+  --header-height: 96px;
+}
+
+/* מסך טאבלט */
+@media (max-width: 1024px) {
+  :root {
+    --gutter: 32px;
+    --section-gap: 88px;
+  }
+}
+
+/* מסך טלפון */
+@media (max-width: 760px) {
+  :root {
+    --gutter: 20px;
+    --section-gap: 64px;
+    --radius-lg: 20px;
+    --radius-xl: 24px;
+    --header-height: 68px;
+  }
+}

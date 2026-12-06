@@ -1,0 +1,219 @@
+/* עמוד פרויקט */
+.intro {
+  padding-top: 88px;
+}
+
+.introInner {
+  display: flex;
+  align-items: center;
+  gap: 72px;
+}
+
+.introText {
+  flex: 1 1 0;
+}
+
+.title {
+  margin: 0 0 12px;
+  font-size: 96px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 0 0 28px;
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.about {
+  max-width: 860px;
+  margin: 0 0 24px;
+  font-size: 25px;
+  line-height: 1.7;
+  color: var(--color-ink-soft);
+}
+
+.note {
+  display: inline-block;
+  margin: 0 0 24px;
+  padding: 14px 22px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  font-size: 20px;
+}
+
+/* הלוגו לא בתוך מסגרת: רקע בצבע המותג בלבד */
+.logoCard {
+  flex: 0 0 600px;
+  height: 440px;
+  border-radius: 36px;
+  border: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logoCard img {
+  max-width: 68%;
+  max-height: 250px;
+  object-fit: contain;
+}
+
+.section {
+  padding-top: var(--section-gap);
+}
+
+.last {
+  padding-bottom: var(--section-gap);
+}
+
+/* שני הכרטיסים באותו רוחב ובאותו גובה */
+.boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.box {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 48px 56px;
+}
+
+.boxTitle {
+  margin: 0 0 18px;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.boxText {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.7;
+  color: var(--color-ink-soft);
+}
+
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.features li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 22px;
+  color: #2e2640;
+}
+
+.check {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--color-primary-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 1400px) {
+  .logoCard {
+    flex-basis: 480px;
+    height: 380px;
+  }
+
+  .title {
+    font-size: 80px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .introInner {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 36px;
+  }
+
+  .logoCard {
+    flex-basis: auto;
+    height: 320px;
+  }
+
+  .boxes {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .intro {
+    padding-top: 28px;
+  }
+
+  .introInner {
+    gap: 24px;
+  }
+
+  .logoCard {
+    height: 220px;
+    border-radius: var(--radius-md);
+  }
+
+  .logoCard img {
+    max-height: 110px;
+  }
+
+  .title {
+    font-size: 40px;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-size: 19px;
+    margin-bottom: 16px;
+  }
+
+  .about {
+    font-size: 17px;
+    margin-bottom: 16px;
+  }
+
+  .note {
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+
+  .box {
+    padding: 26px 24px;
+  }
+
+  .boxTitle {
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+
+  .boxText {
+    font-size: 17px;
+  }
+
+  .features li {
+    gap: 10px;
+    font-size: 16px;
+  }
+
+  .check {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+}

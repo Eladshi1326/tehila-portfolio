@@ -1,0 +1,164 @@
+/* הפתיח */
+.hero {
+  position: relative;
+  height: 860px;
+  background: var(--color-hero);
+  overflow: hidden;
+}
+
+/* התמונה בצד שמאל, והטקסט מימין */
+.image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: auto;
+  min-width: 72%;
+  max-width: none;
+  object-fit: cover;
+  object-position: left center;
+}
+
+/* מעבר הדרגתי מהתמונה לרקע הכהה, כדי שהטקסט ייקרא בקלות */
+.fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    270deg,
+    var(--color-hero) 0%,
+    var(--color-hero) 34%,
+    rgba(36, 22, 58, 0.75) 50%,
+    rgba(36, 22, 58, 0) 72%
+  );
+}
+
+.inner {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+/* הרוחב של כל התוכן נקבע לפי רוחב הכותרת */
+.content {
+  width: fit-content;
+}
+
+.title {
+  margin: 0;
+  font-size: 112px;
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.title span {
+  display: block;
+  white-space: nowrap;
+}
+
+.underline {
+  display: block;
+  width: 340px;
+  height: 30px;
+  /* בעברית הקו צמוד לימין, מתחת לתחילת הכותרת */
+  margin: 18px 0 30px;
+  margin-inline-end: auto;
+  color: var(--color-underline);
+}
+
+/* הפסקה לא מרחיבה את האזור, היא מתאימה את עצמה לרוחב הכותרת */
+.lead {
+  width: 0;
+  min-width: 100%;
+  margin: 0 0 44px;
+  font-size: 24px;
+  line-height: 1.6;
+  color: var(--color-hero-text);
+}
+
+/* מסכי מחשב קטנים */
+@media (max-width: 1400px) {
+  .hero {
+    height: 760px;
+  }
+
+  .title {
+    font-size: 96px;
+  }
+
+  .lead {
+    font-size: 22px;
+  }
+}
+
+/* טאבלט */
+@media (max-width: 1024px) {
+  .hero {
+    height: 680px;
+  }
+
+  .title {
+    font-size: 76px;
+  }
+
+  .underline {
+    width: 260px;
+    height: 24px;
+  }
+
+  .lead {
+    font-size: 20px;
+  }
+}
+
+/* טלפון: התמונה למעלה והטקסט מתחתיה */
+@media (max-width: 760px) {
+  .hero {
+    height: auto;
+    padding: 300px 0 56px;
+  }
+
+  .image {
+    height: 300px;
+    width: 100%;
+    min-width: 0;
+    object-position: 22% center;
+  }
+
+  .fade {
+    background: linear-gradient(
+      180deg,
+      rgba(36, 22, 58, 0) 0,
+      rgba(36, 22, 58, 0) 170px,
+      var(--color-hero) 300px
+    );
+  }
+
+  .inner {
+    height: auto;
+  }
+
+  .content {
+    width: 100%;
+  }
+
+  .title {
+    font-size: 52px;
+  }
+
+  .underline {
+    width: 190px;
+    height: 18px;
+    margin: 12px 0 20px;
+    margin-inline-end: auto;
+  }
+
+  .lead {
+    width: auto;
+    min-width: 0;
+    margin-bottom: 28px;
+    font-size: 17px;
+  }
+}
