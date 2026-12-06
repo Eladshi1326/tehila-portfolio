@@ -7,7 +7,9 @@
 //   SCREENS_DIR=<תיקייה> node scripts/apply-screens.mjs
 //
 // המבנה של כל קובץ:
-//   { "id": "store", "kind": "site", "desktop": [{ "src", "name" }], "phone": [{ "src", "name" }], "taps": [{ "x", "y" }] }
+//   { "id": "store", "kind": "site", "desktop": [{ "src", "name" }], "phone": [{ "src", "name" }], "taps": [{ "x", "y" }],
+//     "desktopTaps": [{ "x", "y" }] }
+//   desktopTaps לא חובה: איפה העכבר לוחץ במסכי המחשב (ראו getShow.js).
 //   id לא חובה: אם חסר, לוקחים את שם הקובץ. שדות אחרים (כמו notes) לא נכתבים לאתר.
 // הסקריפט גם מודד את הגודל של כל תמונה (w, h) ומוסיף אותו, כדי שההדגמה תדע מראש אילו דפים ארוכים.
 import fs from 'node:fs';
@@ -50,6 +52,9 @@ function imageSize(file) {
 
 const problems = [];
 
+// לחיצה אחת: { x, y } באחוזים, או null
+const tapOf = (t) => (t && Number.isFinite(t.x) && Number.isFinite(t.y) ? { x: t.x, y: t.y } : null);
+
 // מסך אחד: src, name, ואם התמונה קיימת גם w ו h
 function screen(item, id) {
   if (!item || !item.src) return null;
@@ -90,11 +95,12 @@ for (const file of files) {
     kind: manifest.kind,
     desktop: (manifest.desktop || []).map((s) => screen(s, id)).filter(Boolean),
     phone: (manifest.phone || []).map((s) => screen(s, id)).filter(Boolean),
-    taps: (manifest.taps || []).map((t) => (t && Number.isFinite(t.x) && Number.isFinite(t.y) ? { x: t.x, y: t.y } : null)),
+    taps: (manifest.taps || []).map(tapOf),
   };
+  if (Array.isArray(manifest.desktopTaps)) show.desktopTaps = manifest.desktopTaps.map(tapOf);
   if (!show.kind) delete show.kind;
   project.show = show;
-  applied.push(`${id} (${show.kind || 'לפי הסקשן'}: ${show.desktop.length} מחשב, ${show.phone.length} טלפון, ${show.taps.filter(Boolean).length} לחיצות)`);
+  applied.push(`${id} (${show.kind || 'לפי הסקשן'}: ${show.desktop.length} מחשב, ${show.phone.length} טלפון, ${show.taps.filter(Boolean).length} לחיצות${show.desktopTaps ? `, ${show.desktopTaps.filter(Boolean).length} לחיצות מחשב` : ''})`);
 }
 
 const next = source.slice(0, start) + JSON.stringify(projects, null, 2) + source.slice(end);

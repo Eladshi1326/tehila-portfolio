@@ -8,7 +8,8 @@ const raise = (H, h) => Math.max(0, H - h) * settings.wideRaise;
 // הגודל של כל מכשיר בתוך האזור (W רוחב, H גובה)
 // w, h: הגודל החיצוני. border: עובי המסגרת. radius: עיגול הפינות.
 // lift: כמה להרים את המכשיר כדי שיהיה מקום לבסיס שלו מתחת
-export function deviceGeometry(mode, W, H) {
+// aspect (לא חובה, רק למסך מחשב): גובה חלקי רוחב של המסך עצמו, כשלכל המסכים של הפרויקט אותו יחס
+export function deviceGeometry(mode, W, H, aspect = 0) {
   if (mode === 'phone') {
     let w = Math.min(settings.phoneMaxWidth, W * 0.52);
     let h = w * 2.05;
@@ -17,11 +18,14 @@ export function deviceGeometry(mode, W, H) {
     return { w, h, border, radius: w * 0.15, lift: 0, stand: 0 };
   }
   if (mode === 'monitor') {
+    // המסך מקבל את היחס של התמונות אם הוא סביר למסך מחשב, אחרת 0.62
+    const k = aspect >= 0.5 && aspect <= 0.75 ? aspect : 0.62;
     let w = Math.min(settings.monitorMaxWidth, W * 0.9);
-    let h = w * 0.62;
-    if (h > H * 0.74) { h = H * 0.74; w = h / 0.62; }
+    const borderOf = (ww) => Math.max(8, Math.round(ww * 0.014));
+    let h = (w - 2 * borderOf(w)) * k + 2 * borderOf(w);
+    if (h > H * 0.74) { h = H * 0.74; w = h / k; h = (w - 2 * borderOf(w)) * k + 2 * borderOf(w); }
     const stand = Math.min(H * 0.12, 70);
-    return { w, h, border: Math.max(8, Math.round(w * 0.014)), radius: 14, lift: stand / 2 + raise(H, h + stand), stand };
+    return { w, h, border: borderOf(w), radius: 14, lift: stand / 2 + raise(H, h + stand), stand };
   }
   if (mode === 'kiosk') {
     let h = Math.min(settings.kioskMaxHeight, H * 0.8);
@@ -46,6 +50,7 @@ export function pointOnScreen(fit, ratio, sw, sh, xPct, yPct, scroll = 0) {
   let h = sw * r;
   if (fit === 'cover' || fit === 'top') {
     // cover ממלא את המסך, top נכנס כולו. בשניהם התמונה במרכז לרוחב ולמעלה לגובה
+    // (במחשב ובעמדה fitOf בוחר כך שהרוחב תמיד מלא, ואז left יוצא 0)
     w = fit === 'cover' ? Math.max(sw, sh / r) : Math.min(sw, sh / r);
     h = w * r;
   }

@@ -7,7 +7,8 @@ import { clamp, ease, lerp, seg as part } from '../../animation/math.js';
 import { mixColor, textColorsFor } from '../../animation/color.js';
 import { prefersReducedMotion } from '../../animation/reducedMotion.js';
 import { getShow } from './getShow.js';
-import { deviceGeometry, finaleLayout, pointOnScreen } from './geometry.js';
+import { deviceGeometry, finaleLayout } from './geometry.js';
+import { PRESS, cursorSize, devOfSeg, isComputer, planPointer, pointerAt } from './pointer.js';
 import { buildTimeline, fitOf, locate } from './timeline.js';
 import styles from './ProjectShow.module.css';
 
@@ -30,8 +31,6 @@ function fillBelow(img) {
 
 // הכותרת שמופיעה כשכל המסכים נפתחים בסוף
 const FINALE_NAME = 'כל המסכים';
-// מאיפה האצבע מתחילה לזוז אם אין לחיצה קודמת (באחוזים מהמסך)
-const START_POINT = { x: 50, y: 70 };
 
 export default function ProjectShow({ project }) {
   const data = useMemo(() => getShow(project), [project]);
@@ -89,7 +88,10 @@ function Stage({ project, data }) {
       const vh = window.innerHeight;
       const W = area.clientWidth;
       const H = area.clientHeight;
-      const geomA = deviceGeometry(data.a.mode, W, H);
+      // מסך מחשב: אם לכל המסכים אותו יחס, המסך מקבל בדיוק את היחס הזה (בלי חיתוך ובלי שוליים)
+      const known = data.a.screens.map((sc) => ratioOf(sc.src));
+      const same = known.every(Boolean) && Math.max(...known) / Math.min(...known) < 1.01;
+      const geomA = deviceGeometry(data.a.mode, W, H, same ? known[0] : 0);
       const geomB = data.b ? deviceGeometry(data.b.mode, W, H) : null;
       const screens = { a: screenOf(geomA), b: screenOf(geomB) };
 
@@ -107,7 +109,7 @@ function Stage({ project, data }) {
         const dev = data[key];
         if (!dev) return;
         dev.screens.forEach((s, i) => {
-          const fit = fitOf(ratioOf(s.src), screens[key].sw, screens[key].sh);
+          const fit = fitOf(ratioOf(s.src), screens[key].sw, screens[key].sh, dev.mode !== 'phone');
           fits[key][i] = fit;
           const img = imgRefs.current[key][i];
           if (img) {
@@ -139,25 +141,39 @@ function Stage({ project, data }) {
         });
       }
 
-      // איפה האצבע לוחצת בכל מעבר, בפיקסלים על המסך: לפי הלחיצה באחוזים מכל התמונה,
-      // ואחרי שדף ארוך נגלל כך שהמקום של הלחיצה בתוך המסך.
-      // האצבע מתחילה מהמקום של הלחיצה הקודמת (או מנקודת התחלה)
-      const prevPoint = {};
-      timeline.segs.forEach((seg) => {
-        if (seg.type !== 'change' || !seg.tap) return;
-        const { sw, sh } = screens[seg.dev];
-        const src = data[seg.dev].screens[seg.i].src;
-        const fit = fits[seg.dev][seg.i];
-        const ratio = ratioOf(src) || sh / sw;
-        const scroll = fit === 'long' ? seg.scrollAt * Math.max(0, sw * ratio - sh) : 0;
-        seg.pt = pointOnScreen(fit, ratio, sw, sh, seg.tap.x, seg.tap.y, scroll);
-        seg.from = prevPoint[seg.dev] || { x: (START_POINT.x / 100) * sw, y: (START_POINT.y / 100) * sh };
-        prevPoint[seg.dev] = seg.pt;
+      // איפה העכבר או האצבע בכל שלב, ואיפה הם לוחצים (ראו pointer.js)
+      planPointer({ timeline, data, screens, fits, ratioOf, lastKey });
+      const cursor = cursorRef.current;
+      const computerKey = ['a', 'b'].find((key) => isComputer(data[key]));
+      if (computerKey) {
+        const size = cursorSize(screens[computerKey].sw);
+        cursor.style.width = `${(size * 16) / 24}px`;
+        cursor.style.height = `${size}px`;
+      }
+      // מכשיר מחשב עם לחיצות: העכבר נשאר על המסך כל הזמן
+      const cursorOn = { a: false, b: false };
+      ['a', 'b'].forEach((key) => {
+        cursorOn[key] = isComputer(data[key]) && !!data[key].taps?.some(Boolean);
       });
 
+      // בשביל בדיקות אוטומטיות בלבד (לא נראה): איפה בעמוד כל לחיצה קורית
+      const top = section.getBoundingClientRect().top + window.scrollY;
+      const headerH = header ? header.getBoundingClientRect().height : 0;
+      const clicks = timeline.segs
+        .filter((seg) => seg.type === 'change' && seg.tap && seg.pt)
+        .map((seg) => ({
+          scroll: Math.round(top + (seg.start + seg.w * ((PRESS[0] + PRESS[1]) / 2)) * vh - headerH),
+          dev: seg.dev,
+          i: seg.i,
+          mode: data[seg.dev].mode,
+          x: seg.tap.x,
+          y: seg.tap.y,
+        }));
+      section.dataset.clicks = JSON.stringify(clicks);
+
       L.current = {
-        vh, W, H, geomA, geomB, fits, timeline, finale,
-        headerH: header ? header.getBoundingClientRect().height : 0,
+        vh, W, H, geomA, geomB, fits, timeline, finale, cursorOn,
+        headerH,
         idx: { morph: idx('morph'), finale: idx('finale'), pan: idx('pan') },
       };
       lastBox = '';
@@ -178,7 +194,7 @@ function Stage({ project, data }) {
       const fe = ease(finT);
 
       // הרקע משתלט בצבע של המותג: עם המעבר לטלפון, או בהתחלה אם יש רק מכשיר אחד
-      const bgT = data.b ? morphT : ease(clamp(pos / (settings.lead * 2)));
+      const bgT = data.b ? morphT : ease(clamp(pos / (settings.lead * (settings.length ?? 1) * 2)));
       stage.style.background = mixColor(settings.stageStart, brand, bgT);
       const colors = bgT > 0.5 ? brandColors : startColors;
       stage.style.color = colors.strong;
@@ -224,7 +240,6 @@ function Stage({ project, data }) {
       const isLong = (key, i) => S.fits[key][i] === 'long';
       const screensOf = (key) => data[key].screens;
       let name = '';
-      let pointer = null;
 
       if (seg.type === 'lead') {
         put('a', 0, {});
@@ -237,26 +252,13 @@ function Stage({ project, data }) {
         put(seg.dev, seg.i, { scroll: lerp(seg.from, seg.to, ease(s)) });
         name = screensOf(seg.dev)[seg.i].name;
       } else if (seg.type === 'change') {
-        const dev = data[seg.dev];
         // המסך הבא פשוט מופיע מיד אחרי הלחיצה, כמו באפליקציה אמיתית: בלי החלקה מהצד ובלי דהייה
-        let move = 0;
-        let press = 0;
-        let switched;
-        if (seg.tap) {
-          move = ease(part(s, 0.05, 0.42));
-          press = part(s, 0.42, 0.55);
-          switched = s >= 0.55;
-        } else {
-          switched = s >= 0.5;
-        }
+        const switched = s >= (seg.tap ? PRESS[1] : 0.5);
         const trans = switched ? 1 : 0;
         const curScroll = isLong(seg.dev, seg.i) ? seg.scrollAt : 0;
         put(seg.dev, seg.i, { scroll: curScroll, z: 1 });
         put(seg.dev, seg.i + 1, { op: trans, z: 2 });
         name = screensOf(seg.dev)[trans < 0.5 ? seg.i : seg.i + 1].name;
-        if (seg.tap && seg.pt) {
-          pointer = { mode: dev.mode, from: seg.from, at: seg.pt, move, press, s };
-        }
       } else if (seg.type === 'morph') {
         const lastA = screensOf('a').length - 1;
         put('a', lastA, { op: 1 - morphT, scroll: isLong('a', lastA) ? 1 : 0, z: 1 });
@@ -288,27 +290,35 @@ function Stage({ project, data }) {
         });
       });
 
-      // האצבע (או העכבר): זזה אל המקום, לוחצת, ועיגול מתרחב מהלחיצה
+      // העכבר או האצבע: זזים אל המקום, לוחצים, ועיגול מתרחב מהלחיצה
       const finger = fingerRef.current;
       const cursor = cursorRef.current;
       const ring = ringRef.current;
-      if (pointer) {
-        const useCursor = pointer.mode === 'laptop' || pointer.mode === 'monitor';
-        const el = useCursor ? cursor : finger;
-        const other = useCursor ? finger : cursor;
-        other.style.opacity = 0;
-        const x = lerp(pointer.from.x, pointer.at.x, pointer.move);
-        const y = lerp(pointer.from.y, pointer.at.y, pointer.move);
-        const vis = part(pointer.s, 0, 0.08) * (1 - part(pointer.s, 0.62, 0.72));
+      const key = devOfSeg(seg, lastKey);
+      const p = pointerAt(seg, s);
+      const useCursor = isComputer(data[key]);
+      const el = useCursor ? cursor : finger;
+      const other = useCursor ? finger : cursor;
+      other.style.opacity = 0;
+      if (p && (p.tapping || (useCursor && S.cursorOn[key]))) {
+        // לא יוצאים מהמסך (גם כשהמסך משתנה בזמן שהמחשב הופך לטלפון)
+        const x = clamp(p.x, 1, sw - 1);
+        const y = clamp(p.y, 1, sh - 1);
+        // העכבר נשאר כל הזמן ונעלם רק כשהמחשב הופך לטלפון. האצבע מופיעה רק בזמן הלחיצה
+        let vis = useCursor ? 1 - clamp(morphT * 3) : part(s, 0, 0.08) * (1 - part(s, 0.62, 0.72));
+        if (!p.tapping && !useCursor) vis = 0;
         el.style.opacity = vis;
-        el.style.transform = `translate(${x}px, ${y}px) scale(${1 - 0.3 * Math.sin(pointer.press * Math.PI)})`;
-        const rx = pointer.at.x;
-        const ry = pointer.at.y;
-        ring.style.opacity = pointer.press > 0 && pointer.press < 1 ? 1 - pointer.press : 0;
-        ring.style.transform = `translate(${rx}px, ${ry}px) scale(${1 + pointer.press * 1.8})`;
+        el.style.transform = `translate(${x}px, ${y}px) scale(${1 - (useCursor ? 0.18 : 0.3) * Math.sin(p.press * Math.PI)})`;
+        const pressing = p.press > 0 && p.press < 1;
+        el.dataset.press = pressing ? '1' : '';
+        if (pressing) {
+          ring.style.opacity = 1 - p.press;
+          ring.style.transform = `translate(${p.at.x}px, ${p.at.y}px) scale(${0.4 + p.press * 1.6})`;
+        } else {
+          ring.style.opacity = 0;
+        }
       } else {
-        finger.style.opacity = 0;
-        cursor.style.opacity = 0;
+        el.style.opacity = 0;
         ring.style.opacity = 0;
       }
 
@@ -372,8 +382,12 @@ function Stage({ project, data }) {
   const onImgLoad = (event, src) => {
     const img = event.currentTarget;
     fillBelow(img);
-    if (ratios.current.has(src) || !img.naturalWidth) return;
-    ratios.current.set(src, img.naturalHeight / img.naturalWidth);
+    if (!img.naturalWidth) return;
+    // הגודל האמיתי של התמונה קובע (אם הוא שונה ממה שכתוב בנתונים, הלחיצות זזות)
+    const real = img.naturalHeight / img.naturalWidth;
+    const known = ratios.current.get(src);
+    if (known && Math.abs(known - real) / real < 0.003) return;
+    ratios.current.set(src, real);
     L.current.relayout?.();
   };
 
@@ -388,11 +402,23 @@ function Stage({ project, data }) {
     '--show-progress': settings.progress,
   };
 
+  // גלילה חלקה לסוף ההדגמה, אל החלק הבא בעמוד
+  const skipShow = () => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const header = document.querySelector('header');
+    const headerH = header ? header.getBoundingClientRect().height : 0;
+    const end = section.getBoundingClientRect().bottom + window.scrollY - headerH;
+    window.scrollTo({ top: end, behavior: 'smooth' });
+  };
+
   const renderScreens = (key) =>
     data[key]?.screens.map((screen, i) => (
       <img
         key={`${key}-${screen.src}-${i}`}
         ref={(el) => { imgRefs.current[key][i] = el; }}
+        data-dev={key}
+        data-i={i}
         src={screen.src}
         alt=""
         loading="eager"
@@ -419,13 +445,14 @@ function Stage({ project, data }) {
           )}
 
           <div ref={deviceRef} className={styles.device}>
-            <div className={styles.screen}>
+            <div className={styles.screen} data-show-screen="">
               {renderScreens('a')}
               {renderScreens('b')}
               <div ref={ringRef} className={styles.ring} />
-              <div ref={fingerRef} className={styles.finger} />
-              <svg ref={cursorRef} className={styles.cursor} viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 2 L4 19 L8.5 14.8 L11.6 21.5 L14.6 20.1 L11.6 13.6 L17.8 13.6 Z" />
+              <div ref={fingerRef} className={styles.finger} data-pointer="finger" />
+              {/* העכבר: הקצה של החץ הוא הנקודה 0,0, כך שהמיקום שלו הוא בדיוק המקום של הלחיצה */}
+              <svg ref={cursorRef} className={styles.cursor} viewBox="0 0 16 24" data-pointer="cursor" aria-hidden="true">
+                <path d="M0 0 L0 18.2 L4.3 14.1 L7.2 20.8 L10.3 19.4 L7.4 12.9 L13 12.9 Z" />
               </svg>
             </div>
           </div>
@@ -437,10 +464,25 @@ function Stage({ project, data }) {
                 ref={(el) => { cardRefs.current[i] = el; }}
                 className={styles.card}
               >
-                <img src={screen.src} alt="" loading="eager" decoding="async" />
+                {/* במחשב: כל הרוחב של המסך נראה בכרטיס, ומתחת ממשיך הצבע שלו */}
+                <img
+                  src={screen.src}
+                  alt=""
+                  loading="eager"
+                  decoding="async"
+                  data-fit={last.mode === 'phone' ? undefined : 'top'}
+                  onLoad={(e) => fillBelow(e.currentTarget)}
+                />
               </div>
             ))}
         </div>
+
+        {/* חץ שקט: מדלג על שאר ההדגמה וממשיך בעמוד */}
+        <button type="button" className={styles.skip} onClick={skipShow} aria-label="להמשך העמוד">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
 
         <div className={styles.bar}>
           <i ref={barRef} />

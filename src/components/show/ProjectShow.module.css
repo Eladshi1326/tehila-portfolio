@@ -162,21 +162,24 @@
   border: 3px solid var(--tap-ring);
 }
 
-/* העכבר שלוחץ במסך המחשב */
+/* העכבר שלוחץ במסך המחשב: חץ לבן עם קו כהה, שרואים גם על מסך בהיר וגם על כהה.
+   הקצה של החץ הוא הפינה השמאלית העליונה של האלמנט, ולכן הוא יושב בדיוק על המקום של הלחיצה.
+   הגודל נקבע לפי רוחב המסך (ראו pointer.js) */
 .cursor {
   position: absolute;
   left: 0;
   top: 0;
-  z-index: 6;
-  width: 26px;
-  height: 26px;
-  margin: -3px 0 0 -4px;
+  z-index: 7;
+  width: 14px;
+  height: 21px;
+  overflow: visible;
   opacity: 0;
-  fill: #111111;
-  stroke: #ffffff;
-  stroke-width: 1.4;
+  fill: #ffffff;
+  stroke: #15151a;
+  stroke-width: 1.3;
   stroke-linejoin: round;
-  transform-origin: 4px 3px;
+  paint-order: stroke;
+  transform-origin: 0 0;
   pointer-events: none;
 }
 
@@ -199,6 +202,49 @@
   object-fit: cover;
   object-position: top;
   background: #ffffff;
+}
+
+/* כרטיס של מסך מחשב: לא חותכים בצדדים */
+.card img[data-fit='top'] {
+  object-fit: contain;
+}
+
+/* חץ שקט מעל הפס: מדלג לסוף ההדגמה. בלי מילוי, רק קו דק בצבע הטקסט */
+.skip {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+}
+
+.skip:hover {
+  opacity: 1;
+}
+
+/* לחוץ: יורד קצת */
+.skip:active {
+  transform: translateX(-50%) translateY(3px);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip {
+    display: none;
+  }
 }
 
 /* הפס הקטן למטה שמראה כמה מההדגמה עברנו */

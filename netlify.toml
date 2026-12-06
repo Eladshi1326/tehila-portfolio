@@ -14,3 +14,20 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# התמונות והפונטים נשמרים בדפדפן ליום אחד, כדי שביקור חוזר ייטען מהר
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+# קבצי הקוד מקבלים שם חדש בכל גרסה, ולכן אפשר לשמור אותם לאורך זמן
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

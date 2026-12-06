@@ -1,9 +1,12 @@
-// הרשימה של כל התמונות באתר, לפי סדר החשיבות שבו מסך הטעינה טוען אותן:
-// 1. החלקים של מסך הטעינה עצמו ותמונת הפתיח (בלעדיהם האנימציה של הטעינה ריקה)
-// 2. הלוגואים של הפרויקטים, התמונה של "קצת עליי" וכל תמונה אחרת בפרטי האתר
-// 3. כל המסכים של כל הפרויקטים (קודם הפרויקט שנכנסו אליו, אם נכנסו ישר לעמוד פרויקט)
-// כל תמונה מופיעה ברשימה פעם אחת בלבד.
+// אילו תמונות נטענות ומתי:
+// 1. מסך הטעינה מחכה רק למה שרואים במסך הראשון:
+//    החלקים של מסך הטעינה ותמונת הפתיח, ואחריהם הלוגואים של הפרויקטים והתמונה של "קצת עליי".
+//    אם נכנסו ישר לעמוד פרויקט, גם שלושת המסכים הראשונים של כל מכשיר בהדגמה שלו.
+// 2. כל שאר המסכים נטענים ברקע אחרי מסך הטעינה (ראו preloader.js):
+//    קודם המסך הראשון של כל פרויקט, ואחר כך כל השאר, פרויקט אחרי פרויקט לפי הסדר בדף הבית.
+// כל תמונה מופיעה ברשימות פעם אחת בלבד.
 import { projects } from '../data/projects.js';
+import { categories } from '../data/categories.js';
 import * as site from '../data/site.js';
 import { HERO_IMAGE } from '../components/Hero.jsx';
 import { DESK, LAYERS } from '../components/loader/loaderScene.js';
@@ -23,27 +26,67 @@ function collect(value, out = []) {
   return out;
 }
 
+const srcs = (list) => (list || []).map((s) => s && (s.src || s.image)).filter(Boolean);
+
+// המסכים של כל מכשיר בהדגמה, באותו סדר כמו בהדגמה עצמה (ראו show/getShow.js):
+// רשימה של מכשירים, ולכל מכשיר רשימת תמונות
+export function showDevices(project) {
+  const show = project.show || {};
+  const desktop = srcs(show.desktop || project.siteScreens || project.wideScreens);
+  const phone = srcs(show.phone || project.appScreens);
+  const kind = show.kind || { apps: 'app', systems: 'system' }[project.category] || 'site';
+  let devices;
+  if (kind === 'app') devices = [phone.length ? phone : desktop];
+  else if (kind === 'system') devices = [desktop.length ? desktop : phone];
+  else if (kind === 'kiosk') devices = [desktop.length ? desktop : phone];
+  else devices = [desktop, phone];
+  return devices.filter((list) => list.length);
+}
+
+// המסך הראשון של כל מכשיר: בלעדיהם ההדגמה נראית ריקה
+export function firstScreens(project) {
+  return showDevices(project).map((list) => list[0]);
+}
+
+// הפרויקטים לפי הסדר שבו הם מופיעים בדף הבית
+export function projectsInHomeOrder() {
+  const order = categories.map((c) => c.id);
+  const rank = (p) => {
+    const i = order.indexOf(p.category);
+    return i < 0 ? order.length : i;
+  };
+  return projects.map((p, i) => [p, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(([p]) => p);
+}
+
 // הפרויקט שהכתובת מצביעה עליו (למשל /projects/store), אם יש
-function projectFromPath(pathname) {
+export function projectFromPath(pathname) {
   const match = /^\/projects\/([^/]+)/.exec(pathname || '');
   return match ? decodeURIComponent(match[1]) : null;
 }
 
+// כמה מסכים מכל מכשיר מסך הטעינה מחכה להם כשנכנסים ישר לעמוד פרויקט
+const PROJECT_SCREENS_AWAITED = 3;
+
+// first: מסך הטעינה והפתיח. home: כל מה שרואים בדף הבית (ומסכי הפרויקט שנכנסו אליו).
+// background: כל השאר, לפי הסדר, עם הפרויקט שכל תמונה שייכת לו.
 export function buildPreloadList(pathname = '/') {
-  const first = [DESK, ...LAYERS.map((layer) => layer.src), HERO_IMAGE];
-
-  const logos = [...projects.map((p) => p.logo), ...collect(site)];
-
-  // הפרויקט שנכנסו אליו ישר עובר לראש התור של המסכים
-  const currentId = projectFromPath(pathname);
-  const ordered = [
-    ...projects.filter((p) => p.id === currentId),
-    ...projects.filter((p) => p.id !== currentId),
-  ];
-  const screens = ordered.flatMap((p) => collect(p));
-
-  // מורידים כפילויות: תמונה נשארת בקבוצה הראשונה שבה היא הופיעה
   const seen = new Set();
   const unique = (list) => list.filter((src) => src && !seen.has(src) && seen.add(src));
-  return [unique(first), unique(logos), unique(screens)];
+
+  const first = unique([DESK, ...LAYERS.map((layer) => layer.src), HERO_IMAGE]);
+
+  const current = projects.find((p) => p.id === projectFromPath(pathname));
+  const currentScreens = current
+    ? showDevices(current).flatMap((list) => list.slice(0, PROJECT_SCREENS_AWAITED))
+    : [];
+  const home = unique([...projects.map((p) => p.logo), ...collect(site), ...currentScreens]);
+
+  const ordered = projectsInHomeOrder();
+  const background = [];
+  const add = (project, list) => unique(list).forEach((src) => background.push({ src, project: project.id }));
+  ordered.forEach((p) => add(p, firstScreens(p)));
+  ordered.forEach((p) => add(p, [...showDevices(p).flat(), ...collect(p)]));
+
+  // heavy: מסכים מתוך home שלא כדאי לפענח מראש (הם יכולים להיות ארוכים מאוד)
+  return { first, home, background, heavy: new Set(currentScreens) };
 }

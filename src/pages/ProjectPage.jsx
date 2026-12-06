@@ -1,4 +1,5 @@
 // עמוד של פרויקט אחד: פתיח בצבע המותג, ההדגמה בגלילה (שמציגה את כל המסכים), ועל הפרויקט.
+// ההדגמה מחכה למסכים הראשונים שלה (ראו show/ShowGate.jsx).
 // הכותרות והטקסטים של "על הפרויקט" נכתבים כמו הקלדה כשהם נכנסים למסך.
 import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
@@ -7,6 +8,8 @@ import { owner } from '../data/site.js';
 import { pageTransition as typing } from '../data/animations.js';
 import ProjectIntro from '../components/ProjectIntro.jsx';
 import ProjectShow from '../components/show/ProjectShow.jsx';
+import ShowGate from '../components/show/ShowGate.jsx';
+import { prioritizeProject } from '../animation/preloader.js';
 import Icon from '../components/Icon.jsx';
 import TypeText from '../components/typing/TypeText.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
@@ -15,6 +18,11 @@ import styles from './ProjectPage.module.css';
 export default function ProjectPage() {
   const { id } = useParams();
   const project = getProject(id);
+
+  // המסכים של הפרויקט הזה עוברים לראש התור של הטעינה ברקע
+  useEffect(() => {
+    if (project) prioritizeProject(project.id);
+  }, [project]);
 
   useEffect(() => {
     if (project) document.title = `${project.title || project.name} | ${owner.name}`;
@@ -28,8 +36,10 @@ export default function ProjectPage() {
       {/* פתיח: פס בצבע המותג, הלוגו הוא הכותרת */}
       <ProjectIntro key={project.id} project={project} />
 
-      {/* ההדגמה בגלילה: המחשב, הטלפון והלחיצות */}
-      <ProjectShow project={project} />
+      {/* ההדגמה בגלילה: המחשב, הטלפון והלחיצות. עד שהמסכים הראשונים נטענו מוצג פס טעינה קטן במקומה */}
+      <ShowGate key={project.id} project={project}>
+        <ProjectShow project={project} />
+      </ShowGate>
 
       {/* על הפרויקט: המטרה ומה יש בפרויקט, בשני כרטיסים באותו גובה */}
       <section className={`${styles.section} ${styles.last}`}>

@@ -12,6 +12,10 @@
 //   taps: איפה לוחצים בכל מסך כדי לעבור למסך הבא, באחוזים מהמסך: [{ x, y }]
 //         taps[0] זו הלחיצה במסך הראשון. null או חסר: המסך מתחלף בלי לחיצה.
 //         הלחיצות שייכות למכשיר האחרון בהדגמה (בדרך כלל הטלפון).
+//   desktopTaps (לא חובה): איפה העכבר לוחץ בכל מסך מחשב כדי לעבור למסך המחשב הבא,
+//         באחוזים מכל התמונה של המחשב: [{ x, y }] או null. desktopTaps[0] זו הלחיצה במסך המחשב הראשון.
+//         בלפטופ של site, responsive ו landing זה מה שמזיז את העכבר.
+//         במערכת (system) אם יש desktopTaps משתמשים בהם, ואם אין, ב taps.
 //   w, h (לא חובה): הגודל של כל תמונה, נכתב לבד על ידי scripts/apply-screens.mjs
 //
 // אם לפרויקט אין show, ההדגמה נבנית לבד מהמסכים שכבר קיימים בו (siteScreens, wideScreens, appScreens).
@@ -40,6 +44,7 @@ export function getShow(project) {
   const desktop = clean(show.desktop);
   const phone = clean(show.phone);
   const taps = show.taps || [];
+  const desktopTaps = Array.isArray(show.desktopTaps) ? show.desktopTaps : null;
   if (!desktop.length && !phone.length) return null;
 
   // המכשיר הראשון (A) והמכשיר השני (B) שהראשון הופך אליו
@@ -60,9 +65,14 @@ export function getShow(project) {
     }
   }
 
-  // הלחיצות שייכות למכשיר האחרון
+  // הלחיצות: מסכי מחשב לוקחים את desktopTaps אם יש, וחוץ מזה הלחיצות (taps) שייכות למכשיר האחרון
   const last = b || a;
-  last.taps = taps;
+  [a, b].forEach((dev) => {
+    if (!dev) return;
+    const isDesktop = dev.screens === desktop;
+    if (isDesktop && desktopTaps) dev.taps = desktopTaps;
+    else dev.taps = dev === last ? taps : [];
+  });
 
   // בסוף: כל המסכים של המכשיר האחרון ביחד (חוץ מדף נחיתה)
   const finale = kind !== 'landing' && last.screens.length >= 2;
