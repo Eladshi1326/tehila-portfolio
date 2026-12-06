@@ -3,6 +3,8 @@ rem =========================================================
 rem   Tehila portfolio  -  upload / update the site on GitHub
 rem   Repository: github.com/Eladshi1326/tehila-portfolio (public)
 rem   Double-click to save all changes and upload them.
+rem   The window closes by itself when the upload works,
+rem   and stays open only if something went wrong.
 rem =========================================================
 setlocal EnableDelayedExpansion
 chcp 65001 >nul
@@ -53,9 +55,13 @@ if errorlevel 1 (
     echo   1. You approved the GitHub login window, with the Eladshi1326 account
     echo   2. The repository exists: github.com/Eladshi1326/tehila-portfolio
     echo Fix and run this file again.
-) else (
     echo.
-    echo Done! Uploaded to github.com/Eladshi1326/tehila-portfolio
+    pause
+    exit /b 1
 )
+
+rem --- success: close this window by itself ---
 echo.
-pause
+echo Done! Uploaded to github.com/Eladshi1326/tehila-portfolio
+timeout /t 2 /nobreak >nul
+exit /b 0
