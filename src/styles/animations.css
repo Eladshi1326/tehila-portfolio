@@ -18,6 +18,11 @@
   overflow: hidden;
 }
 
+/* בזמן המעבר בין ריבוע לעמוד פרויקט אי אפשר ללחוץ על שום דבר */
+[data-transition='true'] body {
+  pointer-events: none;
+}
+
 /* מי שביקש פחות תנועה: בלי מעברים ובלי אנימציות */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -26,4 +31,10 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* בזמן המעבר בין ריבוע לעמוד פרויקט: כפתור הוואטסאפ וכפתור הנגישות מוסתרים */
+html[data-transition] [data-float],
+html[data-transition] #a11y-widget-host {
+  visibility: hidden;
 }

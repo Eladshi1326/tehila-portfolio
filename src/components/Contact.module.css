@@ -16,10 +16,10 @@
   color: var(--color-ink-soft);
 }
 
-/* שני הכרטיסים באותו רוחב ובאותו גובה */
+/* שלושת הכרטיסים באותו רוחב ובאותו גובה */
 .items {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 28px;
 }
 
@@ -49,6 +49,11 @@
   justify-content: center;
 }
 
+.icon.whatsapp {
+  background: #e7f9ee;
+  color: #1faa53;
+}
+
 .details {
   display: flex;
   flex-direction: column;
@@ -62,14 +67,15 @@
 }
 
 .value {
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 800;
   direction: ltr;
   text-align: right;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1280px) {
   .items {
     grid-template-columns: 1fr;
     gap: 16px;

@@ -1,16 +1,41 @@
-/* הפתיח של עמוד פרויקט: פס בצבע המותג בגובה כל המסך מתחת לתפריט */
+/* הפתיח של עמוד פרויקט: פס בצבע המותג.
+   הכותרת (הלוגו) והטקסטים יושבים למעלה מימין, מיושרים לקונטיינר כמו כל כותרת סקשן */
 .band {
   display: flex;
-  align-items: center;
-  min-height: calc(100svh - var(--header-height) - 1px);
+  align-items: flex-start;
   background: var(--brand);
   color: var(--text);
 }
 
-.inner {
+/* .band .inner: חזק יותר מ .container, שמאפס את הריווח למעלה ולמטה */
+.band .inner {
   width: 100%;
-  padding-top: 48px;
+  padding-top: 56px;
   padding-bottom: 64px;
+}
+
+/* במחשב: הלוגו מימין והטקסט לידו משמאל. בטלפון הטקסט יורד מתחת ללוגו (למטה) */
+@media (min-width: 901px) {
+  .band .inner {
+    display: flex;
+    align-items: center;
+    gap: 64px;
+  }
+
+  .band .title {
+    flex: 0 0 auto;
+    max-width: 42%;
+    margin: 0;
+  }
+
+  .band .logo {
+    max-width: 100%;
+  }
+
+  .texts {
+    flex: 1 1 0;
+    min-width: 0;
+  }
 }
 
 .title {
@@ -57,14 +82,13 @@
   margin-top: 32px;
 }
 
-/* הכותרת המשנית והטקסט מופיעים אחד אחרי השני אחרי המעבר */
+/* הכפתור לאתר החי מופיע אחרי שכל הטקסטים נכתבו */
 [data-pin] {
   opacity: 0;
   transform: translateY(18px) scale(0.97);
   transition:
     opacity var(--intro-text-duration, 500ms) ease-out,
     transform var(--intro-text-move, 700ms) var(--intro-text-ease, ease-out);
-  transition-delay: calc(var(--i, 0) * var(--intro-text-gap, 80ms));
 }
 
 .band[data-shown='true'] [data-pin] {
@@ -73,8 +97,8 @@
 }
 
 @media (max-width: 760px) {
-  .inner {
-    padding-top: 32px;
+  .band .inner {
+    padding-top: 28px;
     padding-bottom: 40px;
   }
 

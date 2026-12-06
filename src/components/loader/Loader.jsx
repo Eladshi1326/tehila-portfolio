@@ -2,23 +2,16 @@
 // דף לבן עם איקס, השולחן מופיע, אחריו העציץ, המחברת והלפטופ, הסגול מתפשט
 // ובזמן הזה התמונות קופצות למסך של הלפטופ אחת אחת. בסוף צוללים פנימה לפתיח האמיתי.
 // מוצג רק בכניסה הראשונה לאתר בכל ביקור.
+// מסך הטעינה נגמר רק כשכל התמונות באתר נטענו (ראו animation/preloader.js),
+// כדי שאחריו לא יהיו בשום מקום תמונות ריקות.
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { loader as settings } from '../../data/animations.js';
 import { clamp } from '../../animation/math.js';
 import { prefersReducedMotion } from '../../animation/reducedMotion.js';
 import { HERO_IMAGE } from '../Hero.jsx';
+import { startPreload, preloadProgress } from '../../animation/preloader.js';
 import { SCENE, LAYERS, DESK, SCREENS, X_BOX, OBJECT_POSITION } from './loaderScene.js';
 import styles from './Loader.module.css';
-
-// טוען תמונה ומחזיר הבטחה שמתקיימת כשהיא מוכנה (גם אם נכשלה)
-function preload(src) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = resolve;
-    img.onerror = resolve;
-    img.src = src;
-  });
-}
 
 export default function Loader({ landsOnHero, onDone }) {
   const rootRef = useRef(null);
@@ -64,10 +57,8 @@ export default function Loader({ landsOnHero, onDone }) {
     const frame = frameRef.current;
     const on = (el, name = 'in') => el && el.setAttribute(`data-${name}`, 'true');
 
-    // סופרים כמה תמונות כבר נטענו
-    const sources = [DESK, ...LAYERS.map((l) => l.src), HERO_IMAGE];
-    let loaded = 0;
-    sources.forEach((src) => preload(src).then(() => { loaded += 1; }));
+    // מתחילים לטעון את כל התמונות של האתר (פעם אחת בלבד)
+    startPreload(window.location.pathname);
 
     // השלבים לפי ההתקדמות של הטעינה
     const s = settings.steps;
@@ -89,6 +80,8 @@ export default function Loader({ landsOnHero, onDone }) {
     const timers = [];
     const minTime = reduce ? 300 : settings.minDuration;
     const start = performance.now();
+    let last = start;
+    let shown = 0;
 
     const finish = () => {
       // צוללים פנימה עד למסך מלא
@@ -106,9 +99,17 @@ export default function Loader({ landsOnHero, onDone }) {
     };
 
     const tick = (now) => {
+      // ההתקדמות האמיתית: הכי פחות מבין הזמן המינימלי לבין כמה תמונות נטענו.
+      // אחרי הזמן המקסימלי ממשיכים בכל זאת, ושאר התמונות נטענות ברקע
       const timeP = clamp((now - start) / minTime);
-      const loadP = loaded / sources.length;
-      const p = Math.min(timeP, loadP === 1 ? 1 : loadP * 0.95);
+      const waitedTooLong = now - start >= settings.maxWait;
+      const loadP = waitedTooLong ? 1 : preloadProgress();
+      const target = Math.min(timeP, loadP === 1 ? 1 : loadP * 0.98);
+      // הפס עולה בהדרגה ולא קופץ, גם כשהרבה תמונות נטענות ביחד
+      const step = reduce ? 1 : (now - last) / settings.fastestFill;
+      last = now;
+      shown = Math.min(target, shown + step);
+      const p = shown;
       const pct = p * 100;
       if (numRef.current) numRef.current.textContent = String(Math.round(pct));
       if (fillRef.current) fillRef.current.style.width = `${pct}%`;

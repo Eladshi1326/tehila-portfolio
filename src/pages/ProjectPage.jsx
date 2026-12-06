@@ -1,12 +1,14 @@
-// עמוד של פרויקט אחד: פתיח בצבע המותג, ההדגמה בגלילה, על הפרויקט, והמסכים
+// עמוד של פרויקט אחד: פתיח בצבע המותג, ההדגמה בגלילה (שמציגה את כל המסכים), ועל הפרויקט.
+// הכותרות והטקסטים של "על הפרויקט" נכתבים כמו הקלדה כשהם נכנסים למסך.
 import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { getProject } from '../data/projects.js';
 import { owner } from '../data/site.js';
+import { pageTransition as typing } from '../data/animations.js';
 import ProjectIntro from '../components/ProjectIntro.jsx';
 import ProjectShow from '../components/show/ProjectShow.jsx';
 import Icon from '../components/Icon.jsx';
-import ScreenGallery from '../components/ScreenGallery.jsx';
+import TypeText from '../components/typing/TypeText.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
 import styles from './ProjectPage.module.css';
 
@@ -24,42 +26,34 @@ export default function ProjectPage() {
   return (
     <>
       {/* פתיח: פס בצבע המותג, הלוגו הוא הכותרת */}
-      <ProjectIntro project={project} />
+      <ProjectIntro key={project.id} project={project} />
 
       {/* ההדגמה בגלילה: המחשב, הטלפון והלחיצות */}
       <ProjectShow project={project} />
 
       {/* על הפרויקט: המטרה ומה יש בפרויקט, בשני כרטיסים באותו גובה */}
-      <section className={styles.section}>
+      <section className={`${styles.section} ${styles.last}`}>
         <div className="container">
-          <h2 className="section-title">על הפרויקט</h2>
+          <TypeText as="h2" className="section-title" text="על הפרויקט" speed={typing.typeTitleSpeed} onView />
           <div className={styles.boxes}>
             <div className={styles.box}>
-              <h3 className={styles.boxTitle}>המטרה</h3>
-              <p className={styles.boxText}>{project.goal}</p>
+              <TypeText as="h3" className={styles.boxTitle} text="המטרה" speed={typing.typeTitleSpeed} onView />
+              <TypeText className={styles.boxText} text={project.goal} onView />
             </div>
             <div className={styles.box}>
-              <h3 className={styles.boxTitle}>מה יש בפרויקט</h3>
+              <TypeText as="h3" className={styles.boxTitle} text="מה יש בפרויקט" speed={typing.typeTitleSpeed} onView />
               <ul className={styles.features}>
                 {project.features.map((feature) => (
                   <li key={feature}>
                     <span className={styles.check}>
                       <Icon name="check" size={18} color="var(--color-primary)" strokeWidth={2.4} />
                     </span>
-                    <span>{feature}</span>
+                    <TypeText as="span" text={feature} onView />
                   </li>
                 ))}
               </ul>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* המסכים */}
-      <section className={`${styles.section} ${styles.last}`}>
-        <div className="container">
-          <h2 className="section-title">המסכים</h2>
-          <ScreenGallery project={project} />
         </div>
       </section>
     </>

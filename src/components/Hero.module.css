@@ -108,6 +108,12 @@
     padding-bottom: 56px;
   }
 
+  /* .hero .inner: חזק יותר מ .container, שמאפס את הריווח למטה.
+     מקום לכפתורי הוואטסאפ והנגישות הצפים, כדי שלא יסתירו את הכפתור */
+  .hero .inner {
+    padding-bottom: 92px;
+  }
+
   .content {
     width: 100%;
   }

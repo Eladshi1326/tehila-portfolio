@@ -47,6 +47,8 @@
   position: relative;
   flex: 1;
   width: 100%;
+  /* רשת המסכים בסוף נגללת בתוך האזור ולא עולה על הכותרת */
+  overflow: hidden;
 }
 
 /* המכשיר עצמו: הגודל והצורה משתנים בזמן הגלילה */
@@ -57,7 +59,6 @@
   background: var(--device-body);
   border: solid var(--device-bezel);
   overflow: hidden;
-  opacity: 0;
   will-change: transform, opacity;
 }
 

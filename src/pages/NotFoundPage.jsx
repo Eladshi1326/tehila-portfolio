@@ -7,7 +7,7 @@ export default function NotFoundPage() {
     <section className={styles.page}>
       <div className="container">
         <h1 className={styles.title}>העמוד לא נמצא</h1>
-        <p className={styles.text}>ייתכן שהכתובת השתנתה. אפשר לחזור לדף הבית ולמצוא שם את כל הפרויקטים.</p>
+        <p className={styles.text}>ייתכן שהכתובת השתנתה, ואפשר לחזור לדף הבית ולמצוא שם את כל הפרויקטים.</p>
         <Link to="/" className={styles.link}>לדף הבית</Link>
       </div>
     </section>

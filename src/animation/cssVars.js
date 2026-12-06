@@ -45,7 +45,6 @@ export function applyAnimationVars() {
 
     '--intro-text-duration': ms(pageTransition.textDuration),
     '--intro-text-move': ms(pageTransition.textMoveDuration),
-    '--intro-text-gap': ms(pageTransition.textGap),
     '--intro-text-ease': pageTransition.textEase,
   };
   const root = document.documentElement.style;

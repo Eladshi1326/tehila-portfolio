@@ -1,9 +1,10 @@
 // בכל מעבר בין עמודים: אם בכתובת יש שם של סקשן (למשל /#apps) גוללים אליו,
 // ואם אין, חוזרים לראש העמוד.
-// בחזרה מעמוד פרויקט לריבוע שלו, המעבר עצמו גולל למקום של הריבוע.
+// בחזרה מעמוד פרויקט לדף הבית, המעבר עצמו גולל למקום של הריבוע (ואחר כך לסקשן, אם ביקשו).
 import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { transitionStore } from '../animation/transitionStore.js';
+import { jumpScroll } from '../animation/jumpScroll.js';
 
 export default function useScrollOnNavigate() {
   const { pathname, hash } = useLocation();
@@ -14,6 +15,7 @@ export default function useScrollOnNavigate() {
   }, []);
 
   useLayoutEffect(() => {
+    if (transitionStore.get().mode === 'back') return undefined;
     if (hash) {
       // מחכים רגע קצר שהעמוד יוצג, ואז גוללים לסקשן
       const id = hash.replace('#', '');
@@ -22,8 +24,7 @@ export default function useScrollOnNavigate() {
       }, 60);
       return () => clearTimeout(timer);
     }
-    if (transitionStore.get().mode === 'back') return undefined;
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    jumpScroll(0);
     return undefined;
   }, [pathname, hash]);
 }

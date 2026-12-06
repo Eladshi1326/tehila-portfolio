@@ -20,7 +20,7 @@ export default function About() {
             </ul>
           </div>
           <div className={styles.photo}>
-            <img src={about.photo} alt={owner.name} loading="lazy" />
+            <img src={about.photo} alt={owner.name} />
           </div>
         </div>
       </div>

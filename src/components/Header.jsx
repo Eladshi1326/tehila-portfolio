@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { navLinks, owner } from '../data/site.js';
 import useActiveSection from '../hooks/useActiveSection.js';
+import { transitionStore } from '../animation/transitionStore.js';
 import Icon from './Icon.jsx';
 import styles from './Header.module.css';
 
@@ -17,9 +18,14 @@ export default function Header() {
   const onHome = pathname === '/';
   const active = useActiveSection(SECTION_IDS, onHome);
 
+  // באמצע מעבר בין ריבוע לעמוד פרויקט מתעלמים מלחיצות בתפריט
+  const busy = () => Boolean(transitionStore.get().mode);
+
   // לחיצה על קישור: בדף הבית גוללים לסקשן, בעמוד אחר עוברים לדף הבית ולסקשן
+  // (מעמוד פרויקט זה מפעיל את החזרה לריבוע, ראו useRouteHold)
   const goTo = (event, target) => {
     event.preventDefault();
+    if (busy()) return;
     setMenuOpen(false);
     if (onHome) {
       if (target === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -55,7 +61,7 @@ export default function Header() {
           <button
             type="button"
             className={`${styles.menuButton} boom`}
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() => !busy() && setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-label={menuOpen ? 'סגירת התפריט' : 'פתיחת התפריט'}
           >

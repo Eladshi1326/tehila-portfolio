@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { applyAnimationVars } from './animation/cssVars.js';
 import { shouldShowLoader, holdIntroTexts } from './animation/introState.js';
+import { startPreload } from './animation/preloader.js';
 import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/base.css';
@@ -15,6 +16,8 @@ applyAnimationVars();
 
 // בכניסה הראשונה: הטקסטים של הפתיח מוסתרים ואי אפשר לגלול עד שמסך הטעינה נגמר
 if (shouldShowLoader()) {
+  // כל התמונות של האתר מתחילות להיטען כבר עכשיו, מסך הטעינה מחכה להן
+  startPreload(window.location.pathname);
   holdIntroTexts();
   document.documentElement.dataset.loading = 'true';
   window.history.scrollRestoration = 'manual';

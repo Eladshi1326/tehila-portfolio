@@ -18,8 +18,18 @@ function scrollWeight(ratio, sw, sh) {
   return clamp(extra * settings.scrollPerScreen, settings.scrollMin, settings.scrollMax);
 }
 
+// בדף ארוך: לאיזה מקום (0 למעלה, 1 למטה) צריך לגלול כדי שהלחיצה תהיה בתוך המסך.
+// tap.y הוא באחוזים מכל הדף. הנקודה יושבת קצת מעל אמצע המסך.
+export function tapScroll(ratio, sw, sh, tap) {
+  const extra = sw * ratio - sh;
+  if (!tap || extra <= 0) return 1;
+  const y = (tap.y / 100) * sw * ratio;
+  return clamp((y - sh * settings.tapView) / extra);
+}
+
 // data: מה שחזר מ getShow. ratioOf: גובה חלקי רוחב של כל תמונה. screens: גודל המסך של כל מכשיר
-export function buildTimeline(data, ratioOf, screens) {
+// panWeight: כמה גלילה לוקח לעבור על רשת המסכים בסוף, כשהיא גבוהה מהמסך (0 אם היא נכנסת)
+export function buildTimeline(data, ratioOf, screens, panWeight = 0) {
   const segs = [];
   const add = (seg, w) => segs.push({ ...seg, w });
 
@@ -27,23 +37,37 @@ export function buildTimeline(data, ratioOf, screens) {
     const { sw, sh } = screens[key];
     dev.screens.forEach((screen, i) => {
       const ratio = ratioOf(screen.src);
-      if (fitOf(ratio, sw, sh) === 'long') add({ type: 'view', dev: key, i, long: true }, scrollWeight(ratio, sw, sh));
+      const long = fitOf(ratio, sw, sh) === 'long';
+      if (long) add({ type: 'view', dev: key, i, long: true }, scrollWeight(ratio, sw, sh));
       else add({ type: 'view', dev: key, i, long: false }, settings.hold);
       if (i < dev.screens.length - 1) {
         const tap = pointer ? dev.taps?.[i] : null;
+        // לפני לחיצה בדף ארוך: גוללים בחזרה עד שהמקום של הלחיצה נראה במסך
+        let scrollAt = long ? 1 : 0;
+        if (long && tap) {
+          const to = tapScroll(ratio, sw, sh, tap);
+          const screensAway = ((1 - to) * (sw * ratio - sh)) / sh;
+          if (screensAway > 0.02) {
+            const w = clamp(screensAway * settings.seekPerScreen, settings.seekMin, settings.seekMax);
+            add({ type: 'seek', dev: key, i, from: 1, to }, w);
+          }
+          scrollAt = to;
+        }
         const w = tap ? settings.tap : key === 'a' && data.b ? settings.pageChange : settings.swipe;
-        add({ type: 'change', dev: key, i, tap: tap || null }, w);
+        add({ type: 'change', dev: key, i, tap: tap || null, scrollAt }, w);
       }
     });
   };
 
-  add({ type: 'enter' }, settings.enter);
+  // ההתחלה: המכשיר כבר במקום עם המסך הראשון, רגע קצר לפני שמשהו זז
+  add({ type: 'lead' }, settings.lead);
   addDevice(data.a, 'a', !data.b);
   if (data.b) {
     add({ type: 'morph' }, settings.morph);
     addDevice(data.b, 'b', true);
   }
   if (data.finale) add({ type: 'finale' }, settings.finale);
+  if (data.finale && panWeight > 0) add({ type: 'pan' }, panWeight);
   add({ type: 'tail' }, settings.tail);
 
   let start = 0;

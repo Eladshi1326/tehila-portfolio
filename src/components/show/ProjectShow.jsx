@@ -7,7 +7,7 @@ import { clamp, ease, lerp, seg as part } from '../../animation/math.js';
 import { mixColor, textColorsFor } from '../../animation/color.js';
 import { prefersReducedMotion } from '../../animation/reducedMotion.js';
 import { getShow } from './getShow.js';
-import { deviceGeometry, finaleLayout } from './geometry.js';
+import { deviceGeometry, finaleLayout, pointOnScreen } from './geometry.js';
 import { buildTimeline, fitOf, locate } from './timeline.js';
 import styles from './ProjectShow.module.css';
 
@@ -92,7 +92,13 @@ function Stage({ project, data }) {
       const geomA = deviceGeometry(data.a.mode, W, H);
       const geomB = data.b ? deviceGeometry(data.b.mode, W, H) : null;
       const screens = { a: screenOf(geomA), b: screenOf(geomB) };
-      const timeline = buildTimeline(data, ratioOf, screens);
+
+      // הכרטיסים של הסוף: כל המסכים של המכשיר האחרון
+      const lastGeom = geomB || geomA;
+      const finale = data.finale ? finaleLayout(last.screens.length, lastGeom.w / lastGeom.h, W, H) : null;
+      const panWeight = finale?.pan ? (finale.pan / vh) * settings.panPerScreen : 0;
+
+      const timeline = buildTimeline(data, ratioOf, screens, panWeight);
       const idx = (type) => timeline.segs.findIndex((s) => s.type === type);
 
       // איך כל תמונה יושבת במסך שלה
@@ -122,11 +128,7 @@ function Stage({ project, data }) {
         standRef.current.style.height = `${geomA.stand}px`;
       }
 
-      // הכרטיסים של הסוף: כל המסכים של המכשיר האחרון
-      const lastGeom = geomB || geomA;
-      let finale = null;
-      if (data.finale) {
-        finale = finaleLayout(last.screens.length, lastGeom.w / lastGeom.h, W, H);
+      if (finale) {
         const k = finale.cardW / lastGeom.w;
         cardRefs.current.forEach((card) => {
           if (!card) return;
@@ -137,10 +139,26 @@ function Stage({ project, data }) {
         });
       }
 
+      // איפה האצבע לוחצת בכל מעבר, בפיקסלים על המסך: לפי הלחיצה באחוזים מכל התמונה,
+      // ואחרי שדף ארוך נגלל כך שהמקום של הלחיצה בתוך המסך.
+      // האצבע מתחילה מהמקום של הלחיצה הקודמת (או מנקודת התחלה)
+      const prevPoint = {};
+      timeline.segs.forEach((seg) => {
+        if (seg.type !== 'change' || !seg.tap) return;
+        const { sw, sh } = screens[seg.dev];
+        const src = data[seg.dev].screens[seg.i].src;
+        const fit = fits[seg.dev][seg.i];
+        const ratio = ratioOf(src) || sh / sw;
+        const scroll = fit === 'long' ? seg.scrollAt * Math.max(0, sw * ratio - sh) : 0;
+        seg.pt = pointOnScreen(fit, ratio, sw, sh, seg.tap.x, seg.tap.y, scroll);
+        seg.from = prevPoint[seg.dev] || { x: (START_POINT.x / 100) * sw, y: (START_POINT.y / 100) * sh };
+        prevPoint[seg.dev] = seg.pt;
+      });
+
       L.current = {
         vh, W, H, geomA, geomB, fits, timeline, finale,
         headerH: header ? header.getBoundingClientRect().height : 0,
-        idx: { enter: idx('enter'), morph: idx('morph'), finale: idx('finale') },
+        idx: { morph: idx('morph'), finale: idx('finale'), pan: idx('pan') },
       };
       lastBox = '';
     };
@@ -154,13 +172,13 @@ function Stage({ project, data }) {
       const { k, seg, s } = locate(T, pos);
       const prog = (i) => (i < 0 ? 0 : k > i ? 1 : k < i ? 0 : s);
 
-      const enterT = ease(prog(S.idx.enter));
       const morphT = data.b ? ease(prog(S.idx.morph)) : 0;
       const finT = data.finale ? prog(S.idx.finale) : 0;
+      const panT = ease(prog(S.idx.pan));
       const fe = ease(finT);
 
-      // הרקע משתלט בצבע של המותג
-      const bgT = data.b ? morphT : enterT;
+      // הרקע משתלט בצבע של המותג: עם המעבר לטלפון, או בהתחלה אם יש רק מכשיר אחד
+      const bgT = data.b ? morphT : ease(clamp(pos / (settings.lead * 2)));
       stage.style.background = mixColor(settings.stageStart, brand, bgT);
       const colors = bgT > 0.5 ? brandColors : startColors;
       stage.style.color = colors.strong;
@@ -183,8 +201,9 @@ function Stage({ project, data }) {
         device.style.borderWidth = `${g.border}px`;
         device.style.borderRadius = `${g.radius}px`;
       }
-      const sc = lerp(0.72, 1, enterT) * lerp(1, 0.86, fe);
-      const devOp = enterT * (1 - ease(part(finT, 0.05, 0.5)));
+      // המכשיר כבר במקום מההתחלה, ורק בסוף מתכווץ ונעלם כשכל המסכים יוצאים ממנו
+      const sc = lerp(1, 0.86, fe);
+      const devOp = 1 - ease(part(finT, 0.05, 0.5));
       device.style.opacity = devOp;
       device.style.transform = `translate(-50%, -50%) translateY(${-g.lift}px) scale(${sc})`;
       const bottom = -g.lift + (g.h / 2) * sc;
@@ -207,37 +226,36 @@ function Stage({ project, data }) {
       let name = '';
       let pointer = null;
 
-      if (seg.type === 'enter') {
+      if (seg.type === 'lead') {
         put('a', 0, {});
         name = screensOf('a')[0].name;
       } else if (seg.type === 'view') {
         put(seg.dev, seg.i, { scroll: seg.long ? s : 0 });
         name = screensOf(seg.dev)[seg.i].name;
+      } else if (seg.type === 'seek') {
+        // גלילה חזרה בדף הארוך, עד שהמקום של הלחיצה הבאה בתוך המסך
+        put(seg.dev, seg.i, { scroll: lerp(seg.from, seg.to, ease(s)) });
+        name = screensOf(seg.dev)[seg.i].name;
       } else if (seg.type === 'change') {
         const dev = data[seg.dev];
-        const push = dev.mode === 'phone' || dev.mode === 'laptop';
-        let trans;
+        // המסך הבא פשוט מופיע מיד אחרי הלחיצה, כמו באפליקציה אמיתית: בלי החלקה מהצד ובלי דהייה
         let move = 0;
         let press = 0;
+        let switched;
         if (seg.tap) {
           move = ease(part(s, 0.05, 0.42));
           press = part(s, 0.42, 0.55);
-          trans = ease(part(s, 0.55, 0.85));
+          switched = s >= 0.55;
         } else {
-          trans = ease(part(s, 0.1, 0.9));
+          switched = s >= 0.5;
         }
-        const curScroll = isLong(seg.dev, seg.i) ? 1 : 0;
-        if (push) {
-          put(seg.dev, seg.i, { scroll: curScroll, tx: trans * 30, z: 1 });
-          put(seg.dev, seg.i + 1, { op: trans > 0 ? 1 : 0, tx: (1 - trans) * -100, z: 2 });
-        } else {
-          put(seg.dev, seg.i, { scroll: curScroll, z: 1 });
-          put(seg.dev, seg.i + 1, { op: trans, z: 2 });
-        }
+        const trans = switched ? 1 : 0;
+        const curScroll = isLong(seg.dev, seg.i) ? seg.scrollAt : 0;
+        put(seg.dev, seg.i, { scroll: curScroll, z: 1 });
+        put(seg.dev, seg.i + 1, { op: trans, z: 2 });
         name = screensOf(seg.dev)[trans < 0.5 ? seg.i : seg.i + 1].name;
-        if (seg.tap) {
-          const from = dev.taps?.[seg.i - 1] || START_POINT;
-          pointer = { mode: dev.mode, from, at: seg.tap, move, press, s };
+        if (seg.tap && seg.pt) {
+          pointer = { mode: dev.mode, from: seg.from, at: seg.pt, move, press, s };
         }
       } else if (seg.type === 'morph') {
         const lastA = screensOf('a').length - 1;
@@ -247,7 +265,7 @@ function Stage({ project, data }) {
       } else {
         const li = last.screens.length - 1;
         put(lastKey, li, { scroll: isLong(lastKey, li) ? 1 : 0 });
-        name = data.finale && (seg.type === 'tail' || finT > 0.3) ? FINALE_NAME : last.screens[li].name;
+        name = data.finale && (seg.type !== 'finale' || finT > 0.3) ? FINALE_NAME : last.screens[li].name;
       }
 
       ['a', 'b'].forEach((key) => {
@@ -279,13 +297,13 @@ function Stage({ project, data }) {
         const el = useCursor ? cursor : finger;
         const other = useCursor ? finger : cursor;
         other.style.opacity = 0;
-        const x = (lerp(pointer.from.x, pointer.at.x, pointer.move) / 100) * sw;
-        const y = (lerp(pointer.from.y, pointer.at.y, pointer.move) / 100) * sh;
+        const x = lerp(pointer.from.x, pointer.at.x, pointer.move);
+        const y = lerp(pointer.from.y, pointer.at.y, pointer.move);
         const vis = part(pointer.s, 0, 0.08) * (1 - part(pointer.s, 0.62, 0.72));
         el.style.opacity = vis;
         el.style.transform = `translate(${x}px, ${y}px) scale(${1 - 0.3 * Math.sin(pointer.press * Math.PI)})`;
-        const rx = (pointer.at.x / 100) * sw;
-        const ry = (pointer.at.y / 100) * sh;
+        const rx = pointer.at.x;
+        const ry = pointer.at.y;
         ring.style.opacity = pointer.press > 0 && pointer.press < 1 ? 1 - pointer.press : 0;
         ring.style.transform = `translate(${rx}px, ${ry}px) scale(${1 + pointer.press * 1.8})`;
       } else {
@@ -294,9 +312,11 @@ function Stage({ project, data }) {
         ring.style.opacity = 0;
       }
 
-      // בסוף: כל המסכים יוצאים מהמכשיר ונפתחים למניפה
+      // בסוף: כל המסכים יוצאים מהמכשיר ונפתחים למניפה.
+      // רשת שגבוהה מהמסך (בטלפון) מתחילה מהשורה העליונה ונגללת עד האחרונה
       if (S.finale) {
         const n = cardRefs.current.length;
+        const shift = S.finale.pan / 2 - panT * S.finale.pan;
         cardRefs.current.forEach((card, i) => {
           if (!card) return;
           const p = S.finale.positions[i];
@@ -304,7 +324,7 @@ function Stage({ project, data }) {
           const t = ease(part(finT, start, start + 0.3));
           card.style.opacity = clamp(t * 3);
           card.style.visibility = t > 0 ? 'visible' : 'hidden';
-          card.style.transform = `translate(-50%, -50%) translate(${p.x * t}px, ${p.y * t}px) rotate(${p.rot * t}deg) scale(${lerp(0.4, 1, t)})`;
+          card.style.transform = `translate(-50%, -50%) translate(${p.x * t}px, ${(p.y + shift) * t}px) rotate(${p.rot * t}deg) scale(${lerp(0.4, 1, t)})`;
         });
       }
 
@@ -375,7 +395,7 @@ function Stage({ project, data }) {
         ref={(el) => { imgRefs.current[key][i] = el; }}
         src={screen.src}
         alt=""
-        loading="lazy"
+        loading="eager"
         decoding="async"
         onLoad={(e) => onImgLoad(e, screen.src)}
       />
@@ -417,7 +437,7 @@ function Stage({ project, data }) {
                 ref={(el) => { cardRefs.current[i] = el; }}
                 className={styles.card}
               >
-                <img src={screen.src} alt="" loading="lazy" decoding="async" />
+                <img src={screen.src} alt="" loading="eager" decoding="async" />
               </div>
             ))}
         </div>

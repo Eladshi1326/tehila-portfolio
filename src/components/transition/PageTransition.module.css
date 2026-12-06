@@ -1,17 +1,40 @@
-/* שכבת המעבר: יושבת מתחת לתפריט ומעל העמוד */
+/* שכבת המעבר: כל המסך, מתחת לתפריט העליון ומעל העמוד. אי אפשר ללחוץ עליה */
 .layer {
   position: fixed;
-  left: 0;
-  right: 0;
+  inset: 0;
   z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
 }
 
-.layer > section {
+/* מוצגת רק אחרי שכל החלקים במקום */
+.layer[data-ready] {
+  visibility: visible;
+}
+
+/* כל חלק הוא שכבה בגודל המסך, ורואים ממנה רק את המלבן שלו */
+.part {
+  position: absolute;
+  inset: 0;
   will-change: clip-path;
 }
 
-/* הלוגו זז ומשנה גודל מהפינה העליונה שלו */
-.layer img {
+/* הלוגו: יושב במקום ובגודל הסופיים, ומוזז משם */
+.logo {
+  position: absolute;
+  display: block;
+  max-width: none;
   transform-origin: 0 0;
   will-change: transform;
+}
+
+/* הפתיח המוסתר שבעזרתו מודדים. גם האותיות שלו לא נראות אף פעם (הכתיבה שמה להן visible) */
+.measure {
+  position: absolute;
+}
+
+.measure,
+.measure * {
+  visibility: hidden !important;
 }

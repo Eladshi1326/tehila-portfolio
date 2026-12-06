@@ -5,14 +5,18 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import Loader from './components/loader/Loader.jsx';
+import WhatsAppFloat from './components/WhatsAppFloat.jsx';
 import PageTransition from './components/transition/PageTransition.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ProjectPage from './pages/ProjectPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import useScrollOnNavigate from './hooks/useScrollOnNavigate.js';
+import useRouteHold from './hooks/useRouteHold.js';
 import { shouldShowLoader, markLoaderSeen, releaseIntroTexts } from './animation/introState.js';
 
 export default function App() {
+  // בחזרה מעמוד פרויקט לדף הבית, עמוד הפרויקט נשאר מוצג עד שהמעבר מכסה אותו
+  const shownLocation = useRouteHold();
   // בכל מעבר עמוד: גלילה לראש העמוד, או לסקשן שמופיע בכתובת
   useScrollOnNavigate();
 
@@ -33,7 +37,7 @@ export default function App() {
     <>
       <Header />
       <main>
-        <Routes>
+        <Routes location={shownLocation}>
           <Route path="/" element={<HomePage />} />
           <Route path="/projects/:id" element={<ProjectPage />} />
           <Route path="*" element={<NotFoundPage />} />
@@ -41,6 +45,8 @@ export default function App() {
       </main>
       <Footer />
       <PageTransition />
+      {/* כפתור הוואטסאפ הצף מופיע אחרי מסך הטעינה */}
+      {!loading && <WhatsAppFloat />}
       {loading && <Loader landsOnHero={landsOnHero} onDone={loaderDone} />}
     </>
   );
