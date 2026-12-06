@@ -1,0 +1,29 @@
+/* אנימציות כלליות שמשותפות לכמה חלקים באתר.
+   הזמנים עצמם מגיעים מהקובץ src/data/animations.js */
+
+/* "בום": בסוף מסך הטעינה כל הטקסטים של הפתיח והתפריט מופיעים ביחד */
+.boom {
+  transition:
+    opacity var(--boom-fade, 550ms) ease-out,
+    transform var(--boom-scale-duration, 700ms) var(--boom-ease, ease-out);
+}
+
+[data-intro='pre'] .boom {
+  opacity: 0;
+  transform: scale(var(--boom-scale, 0.94));
+}
+
+/* בזמן מסך הטעינה אי אפשר לגלול */
+[data-loading='true'] {
+  overflow: hidden;
+}
+
+/* מי שביקש פחות תנועה: בלי מעברים ובלי אנימציות */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

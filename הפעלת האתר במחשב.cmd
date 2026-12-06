@@ -27,9 +27,10 @@ if not exist "package.json" (
     exit /b 0
 )
 
-if not exist "node_modules" (
-    echo First run: installing the site packages, this takes a minute...
-    call npm install
+rem every run makes sure the packages match package.json (fast when nothing changed)
+echo Checking the site packages, the first time takes a minute...
+call npm install --no-audit --no-fund
+if errorlevel 1 (
     if errorlevel 1 (
         echo.
         echo *** Installing the packages failed. Check the internet connection and try again. ***

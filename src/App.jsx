@@ -1,15 +1,33 @@
-// המבנה הכללי של האתר: תפריט למעלה, העמוד באמצע ופוטר למטה
-import { Routes, Route } from 'react-router-dom';
+// המבנה הכללי של האתר: תפריט למעלה, העמוד באמצע ופוטר למטה.
+// בכניסה הראשונה בכל ביקור מוצג מסך הטעינה, ומעל הכל יושבת שכבת המעבר בין ריבוע לעמוד פרויקט.
+import { useCallback, useState } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
+import Loader from './components/loader/Loader.jsx';
+import PageTransition from './components/transition/PageTransition.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ProjectPage from './pages/ProjectPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import useScrollOnNavigate from './hooks/useScrollOnNavigate.js';
+import { shouldShowLoader, markLoaderSeen, releaseIntroTexts } from './animation/introState.js';
 
 export default function App() {
   // בכל מעבר עמוד: גלילה לראש העמוד, או לסקשן שמופיע בכתובת
   useScrollOnNavigate();
+
+  const { pathname } = useLocation();
+  const [loading, setLoading] = useState(shouldShowLoader);
+  // הצלילה של מסך הטעינה נוחתת על הפתיח רק בדף הבית
+  const [landsOnHero] = useState(() => pathname === '/');
+
+  // סוף מסך הטעינה: אפשר לגלול, וכל הטקסטים מופיעים ביחד
+  const loaderDone = useCallback(() => {
+    markLoaderSeen();
+    setLoading(false);
+    delete document.documentElement.dataset.loading;
+    requestAnimationFrame(() => requestAnimationFrame(releaseIntroTexts));
+  }, []);
 
   return (
     <>
@@ -22,6 +40,8 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      <PageTransition />
+      {loading && <Loader landsOnHero={landsOnHero} onDone={loaderDone} />}
     </>
   );
 }

@@ -1,0 +1,268 @@
+/* מסך הטעינה. כל הזמנים והצבעים מגיעים מ src/data/animations.js */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--loader-bg);
+  overflow: hidden;
+  transition: opacity 450ms ease;
+}
+
+.loader[data-out='true'] {
+  opacity: 0;
+}
+
+/* הדף הלבן, מוקטן באמצע המסך */
+.frame {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: var(--loader-top);
+  width: 100%;
+  height: 100%;
+  transform: translate(-50%, -50%) scale(var(--loader-scale));
+  border-radius: var(--loader-radius);
+  outline: 1px solid var(--color-border);
+  overflow: hidden;
+  background: #ffffff;
+  transition:
+    transform var(--loader-dive) var(--loader-dive-ease),
+    top var(--loader-dive) var(--loader-dive-ease),
+    border-radius var(--loader-dive),
+    outline-color var(--loader-dive);
+}
+
+/* הצלילה: הדף גדל למסך מלא */
+.frame[data-dive='true'] {
+  top: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  border-radius: 0;
+  outline-color: transparent;
+}
+
+/* התפריט הריק: לבן בהתחלה, ובצבע של התפריט האמיתי כשהסגול נכנס */
+.head {
+  height: calc(var(--header-height) + 1px);
+  background: #ffffff;
+  border-bottom: 1px solid #ffffff;
+  transition: background-color 0.6s, border-color 0.6s;
+}
+
+.frame[data-color='true'] .head {
+  background: var(--color-bg);
+  border-bottom-color: var(--color-line);
+}
+
+/* הפתיח: אותו גובה כמו הפתיח האמיתי */
+.hero {
+  position: relative;
+  height: var(--hero-height);
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.art {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.art > img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  object-fit: fill;
+  transform-origin: 50% 60%;
+}
+
+/* השולחן מופיע בהדרגה */
+.desk {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--loader-desk-fade);
+}
+
+/* כל חפץ קופץ פנימה */
+.layer {
+  opacity: 0;
+  transform: scale(0.9) translateY(14px);
+  transition:
+    opacity var(--loader-layer-fade),
+    transform var(--loader-layer-pop) var(--loader-layer-ease);
+}
+
+/* כל תמונה קופצת למסך של הלפטופ */
+.art > .screen {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: scale(0.88);
+  transform-origin: 30% 35%;
+  transition:
+    opacity 0.2s,
+    transform var(--loader-screen-pop) var(--loader-screen-ease);
+}
+
+.art > .desk[data-in='true'],
+.art > .layer[data-in='true'],
+.art > .screen[data-in='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* הסגול נכנס מהצד החזק שלו ומתפשט לאט לכיוון שבו הוא נחלש:
+   במחשב מימין לשמאל, בטלפון מלמטה למעלה. הקצה שלו רך, כמו צבע שמתפשט */
+.fade {
+  position: absolute;
+  inset: 0;
+  background: var(--hero-fade);
+  -webkit-mask-image: linear-gradient(270deg, #000 0 40%, transparent 60%);
+  mask-image: linear-gradient(270deg, #000 0 40%, transparent 60%);
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0% 0;
+  mask-position: 0% 0;
+  transition:
+    -webkit-mask-position var(--loader-color-spread) var(--loader-color-ease),
+    mask-position var(--loader-color-spread) var(--loader-color-ease);
+}
+
+.frame[data-color='true'] .fade {
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+}
+
+/* האיקס במקום התמונה */
+.xSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.xBox {
+  fill: none;
+  stroke: var(--loader-x);
+  stroke-width: 1.5;
+  stroke-dasharray: 8 6;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.94);
+  transition:
+    opacity 0.25s,
+    transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.xBox * {
+  vector-effect: non-scaling-stroke;
+}
+
+.xBox[data-in='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+.xBox[data-off='true'] {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+/* פס הטעינה: באמצע, מתחת לדף הלבן */
+.bar {
+  --p: 0%;
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 4.5svh;
+  transform: translateX(-50%);
+  width: min(420px, 62vw);
+}
+
+.track {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  border-radius: 99px;
+  background: var(--loader-bar-bg);
+  border: 1.5px solid var(--loader-bar-border);
+  overflow: hidden;
+  transition: border-color 0.4s;
+}
+
+.fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 0;
+  background: var(--loader-bar-fill);
+  transition: background-color 0.4s;
+}
+
+.trackX {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--loader-bar-x);
+  stroke-width: 1.2;
+  transition: opacity 0.2s;
+}
+
+.trackX line {
+  vector-effect: non-scaling-stroke;
+}
+
+.loader[data-color='true'] .fill {
+  background: var(--loader-bar-color);
+}
+
+.loader[data-color='true'] .track {
+  border-color: var(--loader-bar-color);
+}
+
+.loader[data-imgs='true'] .trackX {
+  opacity: 0;
+}
+
+/* המספר רוכב על הקצה של המילוי ומתקדם איתו */
+.number {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: var(--p);
+  transform: translateX(50%);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--loader-number);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: color 0.4s;
+}
+
+.loader[data-color='true'] .number {
+  color: var(--loader-number-color);
+}
+
+/* טלפון: הסגול מתפשט מלמטה למעלה */
+@media (max-width: 760px) {
+  .fade {
+    -webkit-mask-image: linear-gradient(0deg, #000 0 40%, transparent 60%);
+    mask-image: linear-gradient(0deg, #000 0 40%, transparent 60%);
+    -webkit-mask-size: 100% 250%;
+    mask-size: 100% 250%;
+    -webkit-mask-position: 0 0%;
+    mask-position: 0 0%;
+  }
+
+  .frame[data-color='true'] .fade {
+    -webkit-mask-position: 0 100%;
+    mask-position: 0 100%;
+  }
+}

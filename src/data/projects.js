@@ -94,7 +94,156 @@ export const projects = [
         "name": "השאלה",
         "image": "/images/store/app-pull.webp"
       }
-    ]
+    ],
+    "show": {
+      "kind": "site",
+      "desktop": [
+        {
+          "src": "/images/store/site-home.webp",
+          "name": "דף הבית",
+          "w": 1200,
+          "h": 2580
+        },
+        {
+          "src": "/images/store/site-category.webp",
+          "name": "דף קטגוריה",
+          "w": 1200,
+          "h": 2580
+        },
+        {
+          "src": "/images/store/site-product.webp",
+          "name": "דף מוצר",
+          "w": 1200,
+          "h": 1754
+        },
+        {
+          "src": "/images/store/site-rent.webp",
+          "name": "השכרת ספרים",
+          "w": 1200,
+          "h": 865
+        },
+        {
+          "src": "/images/store/site-cart.webp",
+          "name": "עגלת קניות",
+          "w": 1200,
+          "h": 627
+        },
+        {
+          "src": "/images/store/site-confirm.webp",
+          "name": "אישור רכישה",
+          "w": 1200,
+          "h": 1200
+        }
+      ],
+      "phone": [
+        {
+          "src": "/images/store/app-splash.webp",
+          "name": "פתיחה",
+          "w": 520,
+          "h": 1127
+        },
+        {
+          "src": "/images/store/app-login.webp",
+          "name": "התחברות",
+          "w": 393,
+          "h": 852
+        },
+        {
+          "src": "/images/store/app-home.webp",
+          "name": "בית",
+          "w": 520,
+          "h": 1127
+        },
+        {
+          "src": "/images/store/app-shelf.webp",
+          "name": "המדף שלי",
+          "w": 520,
+          "h": 1127
+        },
+        {
+          "src": "/images/store/app-pull.webp",
+          "name": "עמוד הספר",
+          "w": 393,
+          "h": 852
+        },
+        {
+          "src": "/images/store/app-reader.webp",
+          "name": "קורא הספרים",
+          "w": 520,
+          "h": 1127
+        },
+        {
+          "src": "/images/store/app-summary.webp",
+          "name": "סיכום ספר",
+          "w": 520,
+          "h": 1127
+        },
+        {
+          "src": "/images/store/app-category.webp",
+          "name": "קטגוריה",
+          "w": 393,
+          "h": 852
+        },
+        {
+          "src": "/images/store/app-cart.webp",
+          "name": "סל קניות",
+          "w": 520,
+          "h": 1127
+        },
+        {
+          "src": "/images/store/app-subs.webp",
+          "name": "מנויים",
+          "w": 393,
+          "h": 852
+        },
+        {
+          "src": "/images/store/app-confirm.webp",
+          "name": "אישור רכישה",
+          "w": 393,
+          "h": 852
+        },
+        {
+          "src": "/images/store/app-profile.webp",
+          "name": "פרופיל",
+          "w": 393,
+          "h": 852
+        }
+      ],
+      "taps": [
+        null,
+        {
+          "x": 50,
+          "y": 68
+        },
+        {
+          "x": 50,
+          "y": 94
+        },
+        {
+          "x": 52,
+          "y": 25
+        },
+        {
+          "x": 50,
+          "y": 84
+        },
+        null,
+        {
+          "x": 10,
+          "y": 9
+        },
+        {
+          "x": 29,
+          "y": 93
+        },
+        null,
+        {
+          "x": 28,
+          "y": 49
+        },
+        null
+      ]
+    }
   },
   {
     "id": "happytails",
@@ -112,7 +261,56 @@ export const projects = [
       "שליחת הודעה ומסך אישור",
       "דף בית ותפריט בטלפון"
     ],
-    "board": "/images/projects/happytails.webp"
+    "board": "/images/projects/happytails.webp",
+    "show": {
+      "kind": "site",
+      "desktop": [
+        {
+          "src": "/images/screens/happytails/d-01-home.webp",
+          "name": "דף הבית",
+          "w": 1440,
+          "h": 4878
+        },
+        {
+          "src": "/images/screens/happytails/d-02-vaccines.webp",
+          "name": "שירות: חיסונים",
+          "w": 1440,
+          "h": 1999
+        },
+        {
+          "src": "/images/screens/happytails/d-03-vet-profile.webp",
+          "name": "עמוד וטרינר",
+          "w": 1440,
+          "h": 1619
+        },
+        {
+          "src": "/images/screens/happytails/d-04-message-sent.webp",
+          "name": "ההודעה נשלחה",
+          "w": 1440,
+          "h": 992
+        }
+      ],
+      "phone": [
+        {
+          "src": "/images/screens/happytails/m-01-home.webp",
+          "name": "דף הבית",
+          "w": 780,
+          "h": 9449
+        },
+        {
+          "src": "/images/screens/happytails/m-02-menu.webp",
+          "name": "תפריט",
+          "w": 780,
+          "h": 1696
+        }
+      ],
+      "taps": [
+        {
+          "x": 10.4,
+          "y": 1.7
+        }
+      ]
+    }
   },
   {
     "id": "driptrip",
@@ -129,7 +327,38 @@ export const projects = [
       "דף בית בטלפון",
       "תפריט בטלפון"
     ],
-    "board": "/images/projects/driptrip.webp"
+    "board": "/images/projects/driptrip.webp",
+    "show": {
+      "kind": "site",
+      "desktop": [
+        {
+          "src": "/images/screens/driptrip/d-01-home.webp",
+          "name": "דף הבית",
+          "w": 1440,
+          "h": 4122
+        }
+      ],
+      "phone": [
+        {
+          "src": "/images/screens/driptrip/m-01-home.webp",
+          "name": "דף הבית",
+          "w": 780,
+          "h": 8861
+        },
+        {
+          "src": "/images/screens/driptrip/m-02-menu.webp",
+          "name": "תפריט",
+          "w": 780,
+          "h": 1696
+        }
+      ],
+      "taps": [
+        {
+          "x": 10.4,
+          "y": 1.7
+        }
+      ]
+    }
   },
   {
     "id": "unatural",
@@ -147,7 +376,62 @@ export const projects = [
       "עגלה וקופה",
       "מסך ההזמנה התקבלה"
     ],
-    "board": "/images/projects/unatural.webp"
+    "board": "/images/projects/unatural.webp",
+    "show": {
+      "kind": "site",
+      "desktop": [
+        {
+          "src": "/images/screens/unatural/d-01-age-gate.webp",
+          "name": "אימות גיל",
+          "w": 1440,
+          "h": 810
+        },
+        {
+          "src": "/images/screens/unatural/d-02-home.webp",
+          "name": "דף הבית",
+          "w": 1440,
+          "h": 2780
+        },
+        {
+          "src": "/images/screens/unatural/d-03-beers.webp",
+          "name": "הבירות שלנו",
+          "w": 1440,
+          "h": 1485
+        },
+        {
+          "src": "/images/screens/unatural/d-04-packs.webp",
+          "name": "מארזים",
+          "w": 1440,
+          "h": 1245
+        },
+        {
+          "src": "/images/screens/unatural/d-05-product.webp",
+          "name": "דף מוצר",
+          "w": 1440,
+          "h": 1702
+        },
+        {
+          "src": "/images/screens/unatural/d-06-cart.webp",
+          "name": "עגלה",
+          "w": 1440,
+          "h": 918
+        },
+        {
+          "src": "/images/screens/unatural/d-07-checkout.webp",
+          "name": "קופה",
+          "w": 1440,
+          "h": 1361
+        },
+        {
+          "src": "/images/screens/unatural/d-08-order-confirmed.webp",
+          "name": "ההזמנה התקבלה",
+          "w": 1440,
+          "h": 810
+        }
+      ],
+      "phone": [],
+      "taps": []
+    }
   },
   {
     "id": "fit",
@@ -165,7 +449,111 @@ export const projects = [
       "תיעוד אימונים ומעקב משקל",
       "התחברות, הרשמה ופרטים אישיים"
     ],
-    "board": "/images/projects/fit.webp"
+    "board": "/images/projects/fit.webp",
+    "show": {
+      "kind": "app",
+      "desktop": [],
+      "phone": [
+        {
+          "src": "/images/screens/fit/m-01-splash.webp",
+          "name": "מסך פתיחה",
+          "w": 780,
+          "h": 1733
+        },
+        {
+          "src": "/images/screens/fit/m-02-login.webp",
+          "name": "התחברות",
+          "w": 780,
+          "h": 1733
+        },
+        {
+          "src": "/images/screens/fit/m-03-signup.webp",
+          "name": "הרשמה",
+          "w": 780,
+          "h": 1733
+        },
+        {
+          "src": "/images/screens/fit/m-04-personal-details.webp",
+          "name": "פרטים אישיים",
+          "w": 780,
+          "h": 1733
+        },
+        {
+          "src": "/images/screens/fit/m-05-home.webp",
+          "name": "היום שלי",
+          "w": 780,
+          "h": 1733
+        },
+        {
+          "src": "/images/screens/fit/m-06-add-food.webp",
+          "name": "הוספת אוכל",
+          "w": 780,
+          "h": 1733
+        },
+        {
+          "src": "/images/screens/fit/m-07-my-menu.webp",
+          "name": "התפריט שלי",
+          "w": 780,
+          "h": 1733
+        },
+        {
+          "src": "/images/screens/fit/m-08-add-to-menu.webp",
+          "name": "הוספה לתפריט",
+          "w": 780,
+          "h": 1733
+        },
+        {
+          "src": "/images/screens/fit/m-09-workouts.webp",
+          "name": "אימונים",
+          "w": 780,
+          "h": 1733
+        },
+        {
+          "src": "/images/screens/fit/m-10-weight.webp",
+          "name": "משקל והתקדמות",
+          "w": 780,
+          "h": 1733
+        }
+      ],
+      "taps": [
+        {
+          "x": 50,
+          "y": 50
+        },
+        {
+          "x": 40,
+          "y": 93
+        },
+        {
+          "x": 50,
+          "y": 93
+        },
+        {
+          "x": 50,
+          "y": 93
+        },
+        {
+          "x": 50,
+          "y": 88
+        },
+        {
+          "x": 50,
+          "y": 81
+        },
+        {
+          "x": 15,
+          "y": 9
+        },
+        {
+          "x": 50,
+          "y": 93
+        },
+        {
+          "x": 14,
+          "y": 96
+        }
+      ]
+    }
   },
   {
     "id": "hashailon",
@@ -183,7 +571,141 @@ export const projects = [
       "מועדפים ופרופיל עם ההשאלות שלי",
       "התחברות, הרשמה ותפריט צד"
     ],
-    "board": "/images/projects/hashailon.webp"
+    "board": "/images/projects/hashailon.webp",
+    "show": {
+      "kind": "app",
+      "desktop": [],
+      "phone": [
+        {
+          "src": "/images/screens/hashailon/m-01-splash.webp",
+          "name": "מסך פתיחה",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/hashailon/m-02-welcome.webp",
+          "name": "ברוכים הבאים",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/hashailon/m-03-login.webp",
+          "name": "התחברות",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/hashailon/m-04-signup.webp",
+          "name": "הרשמה",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/hashailon/m-05-home.webp",
+          "name": "דף הבית",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/hashailon/m-06-side-menu.webp",
+          "name": "תפריט צד",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/hashailon/m-07-search-results.webp",
+          "name": "תוצאות חיפוש",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/hashailon/m-08-category-games.webp",
+          "name": "קטגוריית משחקים",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/hashailon/m-09-item-details.webp",
+          "name": "פרטי פריט",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/hashailon/m-10-item-dates.webp",
+          "name": "בחירת תאריכים",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/hashailon/m-11-order-confirmed.webp",
+          "name": "אישור הזמנה",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/hashailon/m-12-favorites.webp",
+          "name": "מועדפים",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/hashailon/m-13-profile.webp",
+          "name": "הפרופיל שלי",
+          "w": 780,
+          "h": 3018
+        }
+      ],
+      "taps": [
+        {
+          "x": 50,
+          "y": 50
+        },
+        {
+          "x": 50,
+          "y": 53
+        },
+        {
+          "x": 40,
+          "y": 50
+        },
+        {
+          "x": 50,
+          "y": 65
+        },
+        {
+          "x": 90,
+          "y": 8
+        },
+        {
+          "x": 35,
+          "y": 8
+        },
+        {
+          "x": 90,
+          "y": 8
+        },
+        {
+          "x": 81,
+          "y": 30
+        },
+        {
+          "x": 73,
+          "y": 79
+        },
+        {
+          "x": 50,
+          "y": 94
+        },
+        {
+          "x": 50,
+          "y": 66
+        },
+        {
+          "x": 21,
+          "y": 92
+        }
+      ]
+    }
   },
   {
     "id": "lomdim",
@@ -201,7 +723,141 @@ export const projects = [
       "הקבוצות שלי והתראות",
       "פרופיל אישי"
     ],
-    "board": "/images/projects/lomdim.webp"
+    "board": "/images/projects/lomdim.webp",
+    "show": {
+      "kind": "app",
+      "desktop": [],
+      "phone": [
+        {
+          "src": "/images/screens/lomdim/m-01-splash.webp",
+          "name": "מסך פתיחה",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/lomdim/m-02-login.webp",
+          "name": "התחברות",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/lomdim/m-03-signup.webp",
+          "name": "הרשמה",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/lomdim/m-04-home.webp",
+          "name": "מסך בית",
+          "w": 780,
+          "h": 2598
+        },
+        {
+          "src": "/images/screens/lomdim/m-05-search.webp",
+          "name": "חיפוש",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/lomdim/m-06-group.webp",
+          "name": "עמוד קבוצה",
+          "w": 780,
+          "h": 2051
+        },
+        {
+          "src": "/images/screens/lomdim/m-07-joined.webp",
+          "name": "הצטרפת לקבוצה",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/lomdim/m-08-my-groups.webp",
+          "name": "הקבוצות שלי",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/lomdim/m-09-profile.webp",
+          "name": "פרופיל",
+          "w": 780,
+          "h": 2610
+        },
+        {
+          "src": "/images/screens/lomdim/m-10-create-subject.webp",
+          "name": "יצירת קבוצה, מקצוע",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/lomdim/m-11-create-when.webp",
+          "name": "יצירת קבוצה, מתי ואיפה",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/lomdim/m-12-create-summary.webp",
+          "name": "יצירת קבוצה, סיכום",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/lomdim/m-13-notifications.webp",
+          "name": "התראות",
+          "w": 780,
+          "h": 1696
+        }
+      ],
+      "taps": [
+        {
+          "x": 50,
+          "y": 50
+        },
+        {
+          "x": 39.2,
+          "y": 92.9
+        },
+        {
+          "x": 50,
+          "y": 74.1
+        },
+        {
+          "x": 58.2,
+          "y": 17.3
+        },
+        {
+          "x": 50,
+          "y": 40
+        },
+        {
+          "x": 50,
+          "y": 93
+        },
+        {
+          "x": 50,
+          "y": 59.7
+        },
+        {
+          "x": 15.2,
+          "y": 92.2
+        },
+        {
+          "x": 50,
+          "y": 94.9
+        },
+        {
+          "x": 50,
+          "y": 92.9
+        },
+        {
+          "x": 50,
+          "y": 92.9
+        },
+        {
+          "x": 50,
+          "y": 92.9
+        }
+      ]
+    }
   },
   {
     "id": "walkie",
@@ -219,7 +875,151 @@ export const projects = [
       "מסך סיום סיור, מועדפים והתראות",
       "פרופיל ותפריט צד"
     ],
-    "board": "/images/projects/walkie.webp"
+    "board": "/images/projects/walkie.webp",
+    "show": {
+      "kind": "app",
+      "desktop": [],
+      "phone": [
+        {
+          "src": "/images/screens/walkie/m-01-splash.webp",
+          "name": "מסך פתיחה",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/walkie/m-02-login.webp",
+          "name": "התחברות",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/walkie/m-03-signup.webp",
+          "name": "הרשמה",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/walkie/m-04-home.webp",
+          "name": "מסך בית",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/walkie/m-05-tour-point.webp",
+          "name": "נקודת סיור",
+          "w": 780,
+          "h": 2123
+        },
+        {
+          "src": "/images/screens/walkie/m-06-ar-navigation.webp",
+          "name": "ניווט AR",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/walkie/m-07-profile.webp",
+          "name": "פרופיל",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/walkie/m-08-favorites.webp",
+          "name": "מועדפים",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/walkie/m-09-tour-details.webp",
+          "name": "פרטי סיור",
+          "w": 780,
+          "h": 2507
+        },
+        {
+          "src": "/images/screens/walkie/m-10-tour-in-progress.webp",
+          "name": "מהלך סיור",
+          "w": 780,
+          "h": 2290
+        },
+        {
+          "src": "/images/screens/walkie/m-11-tour-complete.webp",
+          "name": "סיום סיור",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/walkie/m-12-filter-results.webp",
+          "name": "תוצאות סינון",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/walkie/m-13-side-menu.webp",
+          "name": "תפריט צד",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/walkie/m-14-notifications.webp",
+          "name": "התראות",
+          "w": 780,
+          "h": 1696
+        }
+      ],
+      "taps": [
+        {
+          "x": 50,
+          "y": 50
+        },
+        {
+          "x": 50,
+          "y": 94.4
+        },
+        {
+          "x": 50,
+          "y": 71.3
+        },
+        {
+          "x": 80.8,
+          "y": 77.9
+        },
+        {
+          "x": 50,
+          "y": 94.3
+        },
+        {
+          "x": 17.4,
+          "y": 93.4
+        },
+        {
+          "x": 39.3,
+          "y": 93.4
+        },
+        {
+          "x": 50,
+          "y": 31.4
+        },
+        {
+          "x": 50,
+          "y": 95.2
+        },
+        {
+          "x": 17.4,
+          "y": 52.8
+        },
+        {
+          "x": 50,
+          "y": 73.1
+        },
+        {
+          "x": 89.6,
+          "y": 9.6
+        },
+        {
+          "x": 62.7,
+          "y": 51
+        }
+      ]
+    }
   },
   {
     "id": "gethandy",
@@ -237,7 +1037,151 @@ export const projects = [
       "הודעות ושיחה עם בעל המקצוע",
       "הפרופיל שלי ותפריט צד"
     ],
-    "board": "/images/projects/gethandy.webp"
+    "board": "/images/projects/gethandy.webp",
+    "show": {
+      "kind": "app",
+      "desktop": [],
+      "phone": [
+        {
+          "src": "/images/screens/gethandy/m-01-splash.webp",
+          "name": "מסך פתיחה",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/gethandy/m-02-login.webp",
+          "name": "התחברות",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/gethandy/m-03-signup.webp",
+          "name": "הרשמה",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/gethandy/m-04-home.webp",
+          "name": "מסך בית",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/gethandy/m-05-category-results.webp",
+          "name": "תוצאות סינון",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/gethandy/m-06-filter.webp",
+          "name": "סינון",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/gethandy/m-07-search-results.webp",
+          "name": "תוצאות חיפוש",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/gethandy/m-08-pro-profile.webp",
+          "name": "פרופיל בעל מקצוע",
+          "w": 780,
+          "h": 2823
+        },
+        {
+          "src": "/images/screens/gethandy/m-09-booking.webp",
+          "name": "הזמנת ביקור",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/gethandy/m-10-booking-confirmed.webp",
+          "name": "הביקור נקבע",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/gethandy/m-11-chat.webp",
+          "name": "שיחה",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/gethandy/m-12-messages.webp",
+          "name": "הודעות",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/gethandy/m-13-my-profile.webp",
+          "name": "הפרופיל שלי",
+          "w": 780,
+          "h": 2352
+        },
+        {
+          "src": "/images/screens/gethandy/m-14-side-menu.webp",
+          "name": "תפריט צד",
+          "w": 780,
+          "h": 1696
+        }
+      ],
+      "taps": [
+        {
+          "x": 50,
+          "y": 50
+        },
+        {
+          "x": 50.1,
+          "y": 94.5
+        },
+        {
+          "x": 50,
+          "y": 69.8
+        },
+        {
+          "x": 38.4,
+          "y": 36.8
+        },
+        {
+          "x": 10.4,
+          "y": 46.7
+        },
+        {
+          "x": 63.9,
+          "y": 92.4
+        },
+        {
+          "x": 50,
+          "y": 42.1
+        },
+        {
+          "x": 65.4,
+          "y": 95.7
+        },
+        {
+          "x": 67.7,
+          "y": 90.6
+        },
+        {
+          "x": 50,
+          "y": 65.4
+        },
+        {
+          "x": 89.6,
+          "y": 9.6
+        },
+        {
+          "x": 82.1,
+          "y": 94.1
+        },
+        {
+          "x": 10.4,
+          "y": 6.9
+        }
+      ]
+    }
   },
   {
     "id": "easyplan",
@@ -255,7 +1199,171 @@ export const projects = [
       "תחנות, קווים ומועדפים",
       "כרטיסים ותפריט צד"
     ],
-    "board": "/images/projects/easyplan.webp"
+    "board": "/images/projects/easyplan.webp",
+    "show": {
+      "kind": "app",
+      "desktop": [],
+      "phone": [
+        {
+          "src": "/images/screens/easyplan/m-01-splash.webp",
+          "name": "מסך פתיחה",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-02-login.webp",
+          "name": "התחברות",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-03-signup.webp",
+          "name": "הרשמה",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-04-home.webp",
+          "name": "בית",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-05-search-results.webp",
+          "name": "תוצאות חיפוש",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-06-date-time.webp",
+          "name": "בחירת יום ושעה",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-07-route-details.webp",
+          "name": "פירוט מסלול",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-08-navigation.webp",
+          "name": "ניווט",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-09-navigation-steps.webp",
+          "name": "ניווט, כל השלבים",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-10-arrival.webp",
+          "name": "הגעה ליעד",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-11-favorites.webp",
+          "name": "מועדפים",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-12-new-destination.webp",
+          "name": "יעד חדש",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-13-tickets.webp",
+          "name": "כרטיסים",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-14-stations.webp",
+          "name": "תחנות",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-15-lines.webp",
+          "name": "קווים",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/easyplan/m-16-side-menu.webp",
+          "name": "תפריט צד",
+          "w": 780,
+          "h": 1696
+        }
+      ],
+      "taps": [
+        {
+          "x": 50,
+          "y": 50
+        },
+        {
+          "x": 50,
+          "y": 94
+        },
+        {
+          "x": 50,
+          "y": 86
+        },
+        {
+          "x": 50,
+          "y": 32
+        },
+        {
+          "x": 33,
+          "y": 28
+        },
+        {
+          "x": 50,
+          "y": 93
+        },
+        {
+          "x": 50,
+          "y": 93
+        },
+        {
+          "x": 14,
+          "y": 78
+        },
+        {
+          "x": 50,
+          "y": 65
+        },
+        {
+          "x": 50,
+          "y": 69
+        },
+        {
+          "x": 14,
+          "y": 47
+        },
+        {
+          "x": 50,
+          "y": 93
+        },
+        {
+          "x": 69,
+          "y": 94
+        },
+        {
+          "x": 50,
+          "y": 49
+        },
+        {
+          "x": 90,
+          "y": 10
+        }
+      ]
+    }
   },
   {
     "id": "sportmate",
@@ -273,7 +1381,91 @@ export const projects = [
       "עמוד מגרש וקביעת משחק",
       "פרופיל"
     ],
-    "board": "/images/projects/courts.webp"
+    "board": "/images/projects/courts.webp",
+    "show": {
+      "kind": "app",
+      "desktop": [],
+      "phone": [
+        {
+          "src": "/images/screens/sportmate/m-01-splash.webp",
+          "name": "מסך פתיחה",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/sportmate/m-02-signup.webp",
+          "name": "הרשמה",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/sportmate/m-03-login.webp",
+          "name": "התחברות",
+          "w": 780,
+          "h": 1691
+        },
+        {
+          "src": "/images/screens/sportmate/m-04-home.webp",
+          "name": "מסך בית",
+          "w": 780,
+          "h": 1741
+        },
+        {
+          "src": "/images/screens/sportmate/m-05-home-filtered.webp",
+          "name": "סינון מגרשי טניס",
+          "w": 780,
+          "h": 1741
+        },
+        {
+          "src": "/images/screens/sportmate/m-06-search.webp",
+          "name": "חיפוש מגרשים",
+          "w": 780,
+          "h": 1741
+        },
+        {
+          "src": "/images/screens/sportmate/m-07-court.webp",
+          "name": "עמוד מגרש וקביעת משחק",
+          "w": 780,
+          "h": 1741
+        },
+        {
+          "src": "/images/screens/sportmate/m-08-profile.webp",
+          "name": "פרופיל",
+          "w": 780,
+          "h": 1691
+        }
+      ],
+      "taps": [
+        {
+          "x": 50,
+          "y": 50
+        },
+        {
+          "x": 31,
+          "y": 92
+        },
+        {
+          "x": 50,
+          "y": 86
+        },
+        {
+          "x": 39,
+          "y": 36.3
+        },
+        {
+          "x": 50,
+          "y": 20.2
+        },
+        {
+          "x": 32,
+          "y": 43.9
+        },
+        {
+          "x": 69,
+          "y": 92.7
+        }
+      ]
+    }
   },
   {
     "id": "ometz",
@@ -319,7 +1511,51 @@ export const projects = [
         "name": "מחירון",
         "image": "/images/ometz-lev/pricing-m.webp"
       }
-    ]
+    ],
+    "show": {
+      "kind": "responsive",
+      "desktop": [
+        {
+          "src": "/images/screens/ometz/d-01-home.webp",
+          "name": "דף הבית",
+          "w": 1000,
+          "h": 625
+        },
+        {
+          "src": "/images/screens/ometz/d-02-therapy-dogs.webp",
+          "name": "כלבנות טיפולית",
+          "w": 1000,
+          "h": 625
+        }
+      ],
+      "phone": [
+        {
+          "src": "/images/screens/ometz/m-01-home.webp",
+          "name": "דף הבית",
+          "w": 520,
+          "h": 1125
+        },
+        {
+          "src": "/images/screens/ometz/m-02-therapy-dogs.webp",
+          "name": "כלבנות טיפולית",
+          "w": 520,
+          "h": 1125
+        },
+        {
+          "src": "/images/screens/ometz/m-03-about.webp",
+          "name": "אודות",
+          "w": 520,
+          "h": 1125
+        },
+        {
+          "src": "/images/screens/ometz/m-04-pricing.webp",
+          "name": "מחירון",
+          "w": 520,
+          "h": 1125
+        }
+      ],
+      "taps": []
+    }
   },
   {
     "id": "barby",
@@ -338,7 +1574,118 @@ export const projects = [
       "גרסה מלאה לטלפון"
     ],
     "note": "האתר הוא חלק מפרויקט שעשיתי בלימודים.",
-    "board": "/images/projects/barby.webp"
+    "board": "/images/projects/barby.webp",
+    "show": {
+      "kind": "responsive",
+      "desktop": [
+        {
+          "src": "/images/screens/barby/d-01-home.webp",
+          "name": "דף הבית",
+          "w": 1440,
+          "h": 4219
+        },
+        {
+          "src": "/images/screens/barby/d-02-show-page.webp",
+          "name": "עמוד הופעה",
+          "w": 1440,
+          "h": 2575
+        },
+        {
+          "src": "/images/screens/barby/d-03-checkout-tickets.webp",
+          "name": "רכישה: בחירת כרטיסים",
+          "w": 1440,
+          "h": 1619
+        },
+        {
+          "src": "/images/screens/barby/d-04-checkout-details.webp",
+          "name": "רכישה: פרטים",
+          "w": 1440,
+          "h": 1458
+        },
+        {
+          "src": "/images/screens/barby/d-05-checkout-payment.webp",
+          "name": "רכישה: תשלום",
+          "w": 1440,
+          "h": 1565
+        },
+        {
+          "src": "/images/screens/barby/d-06-confirmation.webp",
+          "name": "נתראה בהופעה",
+          "w": 1440,
+          "h": 810
+        }
+      ],
+      "phone": [
+        {
+          "src": "/images/screens/barby/m-01-home.webp",
+          "name": "דף הבית",
+          "w": 780,
+          "h": 8035
+        },
+        {
+          "src": "/images/screens/barby/m-02-menu.webp",
+          "name": "תפריט",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/barby/m-03-show-page.webp",
+          "name": "עמוד הופעה",
+          "w": 780,
+          "h": 4265
+        },
+        {
+          "src": "/images/screens/barby/m-04-checkout-tickets.webp",
+          "name": "רכישה: בחירת כרטיסים",
+          "w": 780,
+          "h": 2216
+        },
+        {
+          "src": "/images/screens/barby/m-05-checkout-details.webp",
+          "name": "רכישה: פרטים",
+          "w": 780,
+          "h": 2014
+        },
+        {
+          "src": "/images/screens/barby/m-06-checkout-payment.webp",
+          "name": "רכישה: תשלום",
+          "w": 780,
+          "h": 2146
+        },
+        {
+          "src": "/images/screens/barby/m-07-confirmation.webp",
+          "name": "נתראה בהופעה",
+          "w": 780,
+          "h": 1696
+        }
+      ],
+      "taps": [
+        {
+          "x": 10.4,
+          "y": 0.87
+        },
+        {
+          "x": 50,
+          "y": 59.15
+        },
+        {
+          "x": 64.2,
+          "y": 28.12
+        },
+        {
+          "x": 29.2,
+          "y": 65.85
+        },
+        {
+          "x": 29.2,
+          "y": 62.43
+        },
+        {
+          "x": 29.2,
+          "y": 64.74
+        }
+      ]
+    }
   },
   {
     "id": "drones",
@@ -355,7 +1702,102 @@ export const projects = [
       "מסך נחיתה מוצלחת",
       "גרסה מלאה לטלפון עם תפריט"
     ],
-    "board": "/images/projects/drones.webp"
+    "board": "/images/projects/drones.webp",
+    "show": {
+      "kind": "responsive",
+      "desktop": [
+        {
+          "src": "/images/screens/drones/d-01-home.webp",
+          "name": "דף הבית",
+          "w": 1440,
+          "h": 5316
+        },
+        {
+          "src": "/images/screens/drones/d-02-checkout-ticket-type.webp",
+          "name": "רכישה: סוג כרטיס",
+          "w": 1440,
+          "h": 1236
+        },
+        {
+          "src": "/images/screens/drones/d-03-checkout-details.webp",
+          "name": "רכישה: פרטים",
+          "w": 1440,
+          "h": 1212
+        },
+        {
+          "src": "/images/screens/drones/d-04-checkout-payment.webp",
+          "name": "רכישה: תשלום",
+          "w": 1440,
+          "h": 1137
+        },
+        {
+          "src": "/images/screens/drones/d-05-success.webp",
+          "name": "נחיתה מוצלחת",
+          "w": 1440,
+          "h": 900
+        }
+      ],
+      "phone": [
+        {
+          "src": "/images/screens/drones/m-01-home.webp",
+          "name": "דף הבית",
+          "w": 780,
+          "h": 11473
+        },
+        {
+          "src": "/images/screens/drones/m-02-menu.webp",
+          "name": "תפריט",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/drones/m-03-checkout-ticket-type.webp",
+          "name": "רכישה: סוג כרטיס",
+          "w": 780,
+          "h": 1649
+        },
+        {
+          "src": "/images/screens/drones/m-04-checkout-details.webp",
+          "name": "רכישה: פרטים",
+          "w": 780,
+          "h": 1973
+        },
+        {
+          "src": "/images/screens/drones/m-05-checkout-payment.webp",
+          "name": "רכישה: תשלום",
+          "w": 780,
+          "h": 1740
+        },
+        {
+          "src": "/images/screens/drones/m-06-success.webp",
+          "name": "נחיתה מוצלחת",
+          "w": 780,
+          "h": 1696
+        }
+      ],
+      "taps": [
+        {
+          "x": 10.4,
+          "y": 0.61
+        },
+        {
+          "x": 50,
+          "y": 92.91
+        },
+        {
+          "x": 26.7,
+          "y": 92
+        },
+        {
+          "x": 26.7,
+          "y": 93.31
+        },
+        {
+          "x": 26.7,
+          "y": 92.42
+        }
+      ]
+    }
   },
   {
     "id": "maslul",
@@ -373,7 +1815,98 @@ export const projects = [
       "שליחת הודעה",
       "דף בית והרשמה בטלפון"
     ],
-    "board": "/images/projects/maslul.webp"
+    "board": "/images/projects/maslul.webp",
+    "show": {
+      "kind": "responsive",
+      "desktop": [
+        {
+          "src": "/images/screens/maslul/d-01-home.webp",
+          "name": "דף הבית",
+          "w": 1440,
+          "h": 5032
+        },
+        {
+          "src": "/images/screens/maslul/d-02-signup-workout.webp",
+          "name": "הרשמה: בחירת אימון",
+          "w": 1440,
+          "h": 1783
+        },
+        {
+          "src": "/images/screens/maslul/d-03-signup-days-level.webp",
+          "name": "הרשמה: ימים ורמה",
+          "w": 1440,
+          "h": 1656
+        },
+        {
+          "src": "/images/screens/maslul/d-04-signup-details.webp",
+          "name": "הרשמה: פרטים",
+          "w": 1440,
+          "h": 1535
+        },
+        {
+          "src": "/images/screens/maslul/d-05-finish-line.webp",
+          "name": "הגעתם לקו הסיום",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "src": "/images/screens/maslul/d-06-message-sent.webp",
+          "name": "ההודעה נשלחה",
+          "w": 1440,
+          "h": 900
+        }
+      ],
+      "phone": [
+        {
+          "src": "/images/screens/maslul/m-01-home.webp",
+          "name": "דף הבית",
+          "w": 780,
+          "h": 10289
+        },
+        {
+          "src": "/images/screens/maslul/m-02-menu.webp",
+          "name": "תפריט",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/maslul/m-03-signup-workout.webp",
+          "name": "הרשמה: בחירת אימון",
+          "w": 780,
+          "h": 3339
+        },
+        {
+          "src": "/images/screens/maslul/m-04-signup-days-level.webp",
+          "name": "הרשמה: ימים ורמה",
+          "w": 780,
+          "h": 3312
+        },
+        {
+          "src": "/images/screens/maslul/m-05-signup-details.webp",
+          "name": "הרשמה: פרטים",
+          "w": 780,
+          "h": 2866
+        }
+      ],
+      "taps": [
+        {
+          "x": 10.4,
+          "y": 0.68
+        },
+        {
+          "x": 50,
+          "y": 80.55
+        },
+        {
+          "x": 50,
+          "y": 60.95
+        },
+        {
+          "x": 29.4,
+          "y": 60.63
+        }
+      ]
+    }
   },
   {
     "id": "launch",
@@ -391,7 +1924,39 @@ export const projects = [
       "כפתור הרשמה ומסך נרשמתם לאירוע",
       "גרסה לטלפון"
     ],
-    "board": "/images/projects/launch.webp"
+    "board": "/images/projects/launch.webp",
+    "show": {
+      "kind": "landing",
+      "desktop": [
+        {
+          "src": "/images/screens/launch/d-01-home.webp",
+          "name": "דף הנחיתה",
+          "w": 1440,
+          "h": 2445
+        },
+        {
+          "src": "/images/screens/launch/d-02-registered.webp",
+          "name": "נרשמתם לאירוע",
+          "w": 1440,
+          "h": 900
+        }
+      ],
+      "phone": [
+        {
+          "src": "/images/screens/launch/m-01-home.webp",
+          "name": "דף הנחיתה",
+          "w": 780,
+          "h": 4686
+        },
+        {
+          "src": "/images/screens/launch/m-02-registered.webp",
+          "name": "נרשמתם לאירוע",
+          "w": 780,
+          "h": 1696
+        }
+      ],
+      "taps": []
+    }
   },
   {
     "id": "playgym",
@@ -407,7 +1972,39 @@ export const projects = [
       "מסך הפרטים נשלחו",
       "גרסה לטלפון"
     ],
-    "board": "/images/projects/playgym.webp"
+    "board": "/images/projects/playgym.webp",
+    "show": {
+      "kind": "landing",
+      "desktop": [
+        {
+          "src": "/images/screens/playgym/d-01-home.webp",
+          "name": "דף הנחיתה",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "src": "/images/screens/playgym/d-02-sent.webp",
+          "name": "הפרטים נשלחו",
+          "w": 1440,
+          "h": 900
+        }
+      ],
+      "phone": [
+        {
+          "src": "/images/screens/playgym/m-01-home.webp",
+          "name": "דף הנחיתה",
+          "w": 780,
+          "h": 1696
+        },
+        {
+          "src": "/images/screens/playgym/m-02-sent.webp",
+          "name": "הפרטים נשלחו",
+          "w": 780,
+          "h": 1696
+        }
+      ],
+      "taps": []
+    }
   },
   {
     "id": "hapina",
@@ -425,7 +2022,151 @@ export const projects = [
       "קריאות שירות והתראות",
       "נתונים וסטטיסטיקות, צוות והגדרות"
     ],
-    "board": "/images/projects/hapina.webp"
+    "board": "/images/projects/hapina.webp",
+    "show": {
+      "kind": "system",
+      "desktop": [
+        {
+          "src": "/images/screens/hapina/d-01-login.webp",
+          "name": "התחברות",
+          "w": 1440,
+          "h": 810
+        },
+        {
+          "src": "/images/screens/hapina/d-02-dashboard.webp",
+          "name": "דף הבית",
+          "w": 1440,
+          "h": 810
+        },
+        {
+          "src": "/images/screens/hapina/d-03-booking-customer.webp",
+          "name": "הזמנה חדשה: פרטי הלקוח",
+          "w": 1440,
+          "h": 810
+        },
+        {
+          "src": "/images/screens/hapina/d-04-booking-room.webp",
+          "name": "הזמנה חדשה: בחירת חדר",
+          "w": 1440,
+          "h": 810
+        },
+        {
+          "src": "/images/screens/hapina/d-05-booking-time.webp",
+          "name": "הזמנה חדשה: תאריך ושעה",
+          "w": 1440,
+          "h": 810
+        },
+        {
+          "src": "/images/screens/hapina/d-06-booking-done.webp",
+          "name": "ההזמנה נקבעה",
+          "w": 1440,
+          "h": 810
+        },
+        {
+          "src": "/images/screens/hapina/d-07-new-ticket.webp",
+          "name": "קריאה חדשה",
+          "w": 1440,
+          "h": 810
+        },
+        {
+          "src": "/images/screens/hapina/d-08-notifications.webp",
+          "name": "התראות",
+          "w": 1440,
+          "h": 810
+        },
+        {
+          "src": "/images/screens/hapina/d-09-bookings.webp",
+          "name": "הזמנות",
+          "w": 1440,
+          "h": 810
+        },
+        {
+          "src": "/images/screens/hapina/d-10-rooms.webp",
+          "name": "חדרים",
+          "w": 1440,
+          "h": 810
+        },
+        {
+          "src": "/images/screens/hapina/d-11-room-details.webp",
+          "name": "פרטי חדר",
+          "w": 1440,
+          "h": 810
+        },
+        {
+          "src": "/images/screens/hapina/d-12-stats.webp",
+          "name": "נתונים וסטטיסטיקות",
+          "w": 1440,
+          "h": 810
+        },
+        {
+          "src": "/images/screens/hapina/d-13-team.webp",
+          "name": "צוות",
+          "w": 1440,
+          "h": 810
+        },
+        {
+          "src": "/images/screens/hapina/d-14-settings.webp",
+          "name": "הגדרות",
+          "w": 1440,
+          "h": 810
+        }
+      ],
+      "phone": [],
+      "taps": [
+        {
+          "x": 75,
+          "y": 60.75
+        },
+        {
+          "x": 13.18,
+          "y": 5.33
+        },
+        {
+          "x": 28.75,
+          "y": 74.2
+        },
+        {
+          "x": 28.75,
+          "y": 74.2
+        },
+        {
+          "x": 28.75,
+          "y": 74.2
+        },
+        {
+          "x": 50,
+          "y": 65.03
+        },
+        {
+          "x": 41,
+          "y": 70.4
+        },
+        {
+          "x": 91.67,
+          "y": 27.83
+        },
+        {
+          "x": 91.67,
+          "y": 33
+        },
+        {
+          "x": 11.2,
+          "y": 42.04
+        },
+        {
+          "x": 91.67,
+          "y": 38.17
+        },
+        {
+          "x": 91.67,
+          "y": 43.33
+        },
+        {
+          "x": 91.67,
+          "y": 48.5
+        }
+      ]
+    }
   },
   {
     "id": "pharmery",
@@ -443,7 +2184,201 @@ export const projects = [
       "קטגוריות ומוצרים מהמדף",
       "סל קניות ותשלום"
     ],
-    "board": "/images/projects/pharmery.webp"
+    "board": "/images/projects/pharmery.webp",
+    "show": {
+      "kind": "kiosk",
+      "desktop": [],
+      "phone": [
+        {
+          "src": "/images/screens/pharmery/k-01-welcome.webp",
+          "name": "מסך פתיחה",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-02-order-type.webp",
+          "name": "בחירת סוג הזמנה",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-03-call-pharmacist.webp",
+          "name": "קריאה לרוקח",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-04-id-number.webp",
+          "name": "הזנת תעודת זהות",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-05-prescriptions.webp",
+          "name": "מרשמים",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-06-existing-prescriptions.webp",
+          "name": "מרשמים קיימים",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-07-previous-orders.webp",
+          "name": "הזמנות קודמות",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-08-glucomin.webp",
+          "name": "מרשם גלוקומין",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-09-out-of-stock.webp",
+          "name": "התרופה אינה במלאי",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-10-branches.webp",
+          "name": "סניפים זמינים",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-11-substitutes.webp",
+          "name": "תחליפים",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-12-cart.webp",
+          "name": "סל קניות",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-13-payment-method.webp",
+          "name": "אמצעי תשלום",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-14-credit-payment.webp",
+          "name": "תשלום באשראי",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-15-thank-you.webp",
+          "name": "תודה על ההזמנה",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-16-categories.webp",
+          "name": "קטגוריות",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-17-painkillers.webp",
+          "name": "משככי כאבים",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-18-nurofen.webp",
+          "name": "נורופן",
+          "w": 1080,
+          "h": 1920
+        },
+        {
+          "src": "/images/screens/pharmery/k-19-shelf-thank-you.webp",
+          "name": "איסוף מהמדף",
+          "w": 1080,
+          "h": 1920
+        }
+      ],
+      "taps": [
+        {
+          "x": 50,
+          "y": 93
+        },
+        {
+          "x": 78,
+          "y": 96
+        },
+        {
+          "x": 50,
+          "y": 63
+        },
+        {
+          "x": 50,
+          "y": 52
+        },
+        {
+          "x": 50,
+          "y": 22
+        },
+        {
+          "x": 89,
+          "y": 6
+        },
+        {
+          "x": 50,
+          "y": 20
+        },
+        {
+          "x": 73,
+          "y": 87
+        },
+        {
+          "x": 50,
+          "y": 58
+        },
+        {
+          "x": 89,
+          "y": 6
+        },
+        {
+          "x": 50,
+          "y": 87
+        },
+        {
+          "x": 50,
+          "y": 87
+        },
+        {
+          "x": 50,
+          "y": 87
+        },
+        {
+          "x": 50,
+          "y": 25
+        },
+        {
+          "x": 50,
+          "y": 89
+        },
+        {
+          "x": 72,
+          "y": 20
+        },
+        {
+          "x": 72,
+          "y": 24
+        },
+        {
+          "x": 73,
+          "y": 87
+        }
+      ]
+    }
   }
 ];
 

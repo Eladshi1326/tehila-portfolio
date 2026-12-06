@@ -1,5 +1,21 @@
 /* ריבוע פרויקט */
+
+/* העלייה למקום: הריבוע מתחיל נמוך וקטן ושקוף, ועולה כשהוא נכנס למסך */
+.reveal {
+  opacity: 0;
+  transform: translateY(var(--tile-rise, 70px)) scale(var(--tile-scale, 0.9));
+  transition:
+    opacity var(--tile-fade-duration, 700ms) ease,
+    transform var(--tile-rise-duration, 900ms) var(--tile-ease, ease);
+}
+
+.reveal[data-in='true'] {
+  opacity: 1;
+  transform: none;
+}
+
 .tile {
+  height: 100%;
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
@@ -26,6 +42,13 @@
   max-width: 72%;
   max-height: 150px;
   object-fit: contain;
+  /* הלוגו גדל לגודל המלא כשהריבוע עולה */
+  transform: scale(var(--tile-logo-scale, 0.6));
+  transition: transform var(--tile-logo-duration, 1000ms) var(--tile-ease, ease) var(--tile-logo-delay, 250ms);
+}
+
+.reveal[data-in='true'] .logoArea img {
+  transform: none;
 }
 
 .info {

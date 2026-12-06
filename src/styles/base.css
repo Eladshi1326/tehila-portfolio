@@ -7,6 +7,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* המקום של פס הגלילה שמור תמיד, כדי שהעמוד לא יזוז כשהגלילה ננעלת */
+  scrollbar-gutter: stable;
   /* כשקופצים לסקשן, משאירים מקום לתפריט העליון הקבוע */
   scroll-padding-top: var(--header-height);
 }

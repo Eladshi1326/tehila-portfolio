@@ -38,6 +38,19 @@
 
   /* גובה התפריט העליון */
   --header-height: 96px;
+
+  /* גובה הפתיח בדף הבית: כל המסך מתחת לתפריט (ולא פחות מהגובה המינימלי) */
+  --hero-height: max(620px, calc(100svh - var(--header-height)));
+
+  /* ההצללה הסגולה מעל תמונת הפתיח, כדי שהטקסט ייקרא בקלות.
+     במחשב היא חזקה מימין, ובטלפון חזקה למטה */
+  --hero-fade: linear-gradient(
+    270deg,
+    var(--color-hero) 0%,
+    var(--color-hero) 34%,
+    rgba(36, 22, 58, 0.75) 50%,
+    rgba(36, 22, 58, 0) 72%
+  );
 }
 
 /* מסך טאבלט */
@@ -56,5 +69,13 @@
     --radius-lg: 20px;
     --radius-xl: 24px;
     --header-height: 68px;
+    --hero-height: max(560px, calc(100svh - var(--header-height)));
+    --hero-fade: linear-gradient(
+      0deg,
+      var(--color-hero) 0%,
+      var(--color-hero) 42%,
+      rgba(36, 22, 58, 0.75) 62%,
+      rgba(36, 22, 58, 0) 86%
+    );
   }
 }

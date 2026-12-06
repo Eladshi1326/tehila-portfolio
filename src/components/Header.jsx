@@ -1,5 +1,6 @@
 // התפריט העליון: השם מימין, הקישורים באמצע. נשאר קבוע למעלה בזמן הגלילה.
 // בטלפון הקישורים נפתחים מכפתור תפריט.
+// בסוף מסך הטעינה השם והקישורים מופיעים ביחד עם הפתיח (המחלקה boom).
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { navLinks, owner } from '../data/site.js';
@@ -32,12 +33,12 @@ export default function Header() {
     <header className={styles.header}>
       <div className={`container ${styles.inner}`}>
         <div className={styles.side}>
-          <Link to="/" className={styles.logo} onClick={(e) => goTo(e, 'top')}>
+          <Link to="/" className={`${styles.logo} boom`} onClick={(e) => goTo(e, 'top')}>
             {owner.name}
           </Link>
         </div>
 
-        <nav className={`${styles.nav} ${menuOpen ? styles.open : ''}`} aria-label="תפריט ראשי">
+        <nav className={`${styles.nav} ${menuOpen ? styles.open : ''} boom`} aria-label="תפריט ראשי">
           {navLinks.map((link) => (
             <a
               key={link.target}
@@ -53,7 +54,7 @@ export default function Header() {
         <div className={`${styles.side} ${styles.sideEnd}`}>
           <button
             type="button"
-            className={styles.menuButton}
+            className={`${styles.menuButton} boom`}
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-label={menuOpen ? 'סגירת התפריט' : 'פתיחת התפריט'}

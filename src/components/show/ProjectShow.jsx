@@ -1,0 +1,431 @@
+// ההדגמה של הפרויקט בגלילה: במה שנשארת במקום בזמן שגוללים, ועליה מכשיר שמתנהג כמו אמיתי.
+// לפטופ שגולל את האתר, הופך לטלפון, אצבע שלוחצת ומעבירה למסך הבא, ובסוף כל המסכים ביחד.
+// הכל נבנה לבד מהשדה show של הפרויקט (ראו getShow.js), והזמנים נמצאים ב src/data/animations.js
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import { show as settings } from '../../data/animations.js';
+import { clamp, ease, lerp, seg as part } from '../../animation/math.js';
+import { mixColor, textColorsFor } from '../../animation/color.js';
+import { prefersReducedMotion } from '../../animation/reducedMotion.js';
+import { getShow } from './getShow.js';
+import { deviceGeometry, finaleLayout } from './geometry.js';
+import { buildTimeline, fitOf, locate } from './timeline.js';
+import styles from './ProjectShow.module.css';
+
+// מסך קצר יושב למעלה, ומתחתיו ממשיך הצבע של השורה התחתונה שלו (ולא לבן)
+function fillBelow(img) {
+  if (img.dataset.fit !== 'top' || img.dataset.filled || !img.complete || !img.naturalWidth) return;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, img.naturalHeight - 2, img.naturalWidth, 2, 0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    img.style.backgroundColor = `rgb(${r},${g},${b})`;
+    img.dataset.filled = 'true';
+  } catch {
+    // אם אי אפשר לקרוא את התמונה, נשאר הרקע הלבן
+  }
+}
+
+// הכותרת שמופיעה כשכל המסכים נפתחים בסוף
+const FINALE_NAME = 'כל המסכים';
+// מאיפה האצבע מתחילה לזוז אם אין לחיצה קודמת (באחוזים מהמסך)
+const START_POINT = { x: 50, y: 70 };
+
+export default function ProjectShow({ project }) {
+  const data = useMemo(() => getShow(project), [project]);
+  if (!data) return null;
+  return <Stage key={project.id} project={project} data={data} />;
+}
+
+function Stage({ project, data }) {
+  const sectionRef = useRef(null);
+  const stageRef = useRef(null);
+  const areaRef = useRef(null);
+  const nameRef = useRef(null);
+  const deviceRef = useRef(null);
+  const baseRef = useRef(null);
+  const standRef = useRef(null);
+  const fingerRef = useRef(null);
+  const cursorRef = useRef(null);
+  const ringRef = useRef(null);
+  const barRef = useRef(null);
+  const imgRefs = useRef({ a: [], b: [] });
+  const cardRefs = useRef([]);
+  // כל המידות שנמדדו, כדי לא למדוד בכל פריים
+  const L = useRef({});
+
+  const brand = project.logoBackground || '#13233F';
+  const last = data.b || data.a;
+  const lastKey = data.b ? 'b' : 'a';
+
+  // הגודל של כל תמונה (גובה חלקי רוחב): מהנתונים, או אחרי שהתמונה נטענה
+  const ratios = useRef(new Map());
+  useMemo(() => {
+    [data.a, data.b].forEach((dev) => dev?.screens.forEach((s) => {
+      if (s.w && s.h) ratios.current.set(s.src, s.h / s.w);
+    }));
+  }, [data]);
+
+  useLayoutEffect(() => {
+    const reduce = prefersReducedMotion();
+    const section = sectionRef.current;
+    const stage = stageRef.current;
+    const area = areaRef.current;
+    const device = deviceRef.current;
+    const startColors = textColorsFor(settings.stageStart);
+    const brandColors = textColorsFor(brand);
+    let lastName = null;
+    let lastBox = '';
+    let raf = 0;
+
+    const ratioOf = (src) => ratios.current.get(src);
+    const screenOf = (g) => (g ? { sw: g.w - 2 * g.border, sh: g.h - 2 * g.border } : null);
+
+    // מדידה מחדש: בהתחלה, כשמשנים גודל חלון, וכשתמונה נטענה
+    const layout = () => {
+      const header = document.querySelector('header');
+      const vh = window.innerHeight;
+      const W = area.clientWidth;
+      const H = area.clientHeight;
+      const geomA = deviceGeometry(data.a.mode, W, H);
+      const geomB = data.b ? deviceGeometry(data.b.mode, W, H) : null;
+      const screens = { a: screenOf(geomA), b: screenOf(geomB) };
+      const timeline = buildTimeline(data, ratioOf, screens);
+      const idx = (type) => timeline.segs.findIndex((s) => s.type === type);
+
+      // איך כל תמונה יושבת במסך שלה
+      const fits = { a: [], b: [] };
+      ['a', 'b'].forEach((key) => {
+        const dev = data[key];
+        if (!dev) return;
+        dev.screens.forEach((s, i) => {
+          const fit = fitOf(ratioOf(s.src), screens[key].sw, screens[key].sh);
+          fits[key][i] = fit;
+          const img = imgRefs.current[key][i];
+          if (img) {
+            img.dataset.fit = fit;
+            fillBelow(img);
+          }
+        });
+      });
+
+      // הגובה של כל האזור לפי אורך ההדגמה
+      const stageH = stage.offsetHeight;
+      section.style.height = reduce ? '' : `${timeline.total * vh + stageH}px`;
+
+      // הבסיס של הלפטופ והרגל של מסך המחשב או של העמדה
+      if (baseRef.current) baseRef.current.style.width = `${geomA.w * 1.14}px`;
+      if (standRef.current) {
+        standRef.current.style.width = `${geomA.w * (data.a.mode === 'kiosk' ? 0.62 : 0.34)}px`;
+        standRef.current.style.height = `${geomA.stand}px`;
+      }
+
+      // הכרטיסים של הסוף: כל המסכים של המכשיר האחרון
+      const lastGeom = geomB || geomA;
+      let finale = null;
+      if (data.finale) {
+        finale = finaleLayout(last.screens.length, lastGeom.w / lastGeom.h, W, H);
+        const k = finale.cardW / lastGeom.w;
+        cardRefs.current.forEach((card) => {
+          if (!card) return;
+          card.style.width = `${finale.cardW}px`;
+          card.style.height = `${finale.cardH}px`;
+          card.style.borderWidth = `${Math.max(2, lastGeom.border * k)}px`;
+          card.style.borderRadius = `${Math.max(6, lastGeom.radius * k)}px`;
+        });
+      }
+
+      L.current = {
+        vh, W, H, geomA, geomB, fits, timeline, finale,
+        headerH: header ? header.getBoundingClientRect().height : 0,
+        idx: { enter: idx('enter'), morph: idx('morph'), finale: idx('finale') },
+      };
+      lastBox = '';
+    };
+
+    const frame = () => {
+      const S = L.current;
+      const T = S.timeline;
+      if (!T) return;
+      const rect = section.getBoundingClientRect();
+      const pos = reduce ? T.total : clamp((S.headerH - rect.top) / S.vh, 0, T.total);
+      const { k, seg, s } = locate(T, pos);
+      const prog = (i) => (i < 0 ? 0 : k > i ? 1 : k < i ? 0 : s);
+
+      const enterT = ease(prog(S.idx.enter));
+      const morphT = data.b ? ease(prog(S.idx.morph)) : 0;
+      const finT = data.finale ? prog(S.idx.finale) : 0;
+      const fe = ease(finT);
+
+      // הרקע משתלט בצבע של המותג
+      const bgT = data.b ? morphT : enterT;
+      stage.style.background = mixColor(settings.stageStart, brand, bgT);
+      const colors = bgT > 0.5 ? brandColors : startColors;
+      stage.style.color = colors.strong;
+
+      // המכשיר: לפטופ או מסך שהופך לטלפון
+      const gA = S.geomA;
+      const gB = S.geomB || gA;
+      const g = {
+        w: lerp(gA.w, gB.w, morphT),
+        h: lerp(gA.h, gB.h, morphT),
+        border: lerp(gA.border, gB.border, morphT),
+        radius: lerp(gA.radius, gB.radius, morphT),
+        lift: lerp(gA.lift, gB.lift, morphT),
+      };
+      const box = `${g.w.toFixed(1)}|${g.h.toFixed(1)}|${g.border.toFixed(2)}`;
+      if (box !== lastBox) {
+        lastBox = box;
+        device.style.width = `${g.w}px`;
+        device.style.height = `${g.h}px`;
+        device.style.borderWidth = `${g.border}px`;
+        device.style.borderRadius = `${g.radius}px`;
+      }
+      const sc = lerp(0.72, 1, enterT) * lerp(1, 0.86, fe);
+      const devOp = enterT * (1 - ease(part(finT, 0.05, 0.5)));
+      device.style.opacity = devOp;
+      device.style.transform = `translate(-50%, -50%) translateY(${-g.lift}px) scale(${sc})`;
+      const bottom = -g.lift + (g.h / 2) * sc;
+      if (baseRef.current) {
+        baseRef.current.style.opacity = devOp * (1 - clamp(morphT * 3));
+        baseRef.current.style.transform = `translate(-50%, ${bottom}px) scale(${sc}, 1)`;
+      }
+      if (standRef.current) {
+        standRef.current.style.opacity = devOp * (1 - clamp(morphT * 3));
+        standRef.current.style.transform = `translate(-50%, ${bottom}px) scale(${sc})`;
+      }
+
+      // מה מוצג על המסך עכשיו
+      const sw = g.w - 2 * g.border;
+      const sh = g.h - 2 * g.border;
+      const show = { a: new Map(), b: new Map() };
+      const put = (key, i, st) => show[key].set(i, { tx: 0, scroll: 0, op: 1, z: 1, ...st });
+      const isLong = (key, i) => S.fits[key][i] === 'long';
+      const screensOf = (key) => data[key].screens;
+      let name = '';
+      let pointer = null;
+
+      if (seg.type === 'enter') {
+        put('a', 0, {});
+        name = screensOf('a')[0].name;
+      } else if (seg.type === 'view') {
+        put(seg.dev, seg.i, { scroll: seg.long ? s : 0 });
+        name = screensOf(seg.dev)[seg.i].name;
+      } else if (seg.type === 'change') {
+        const dev = data[seg.dev];
+        const push = dev.mode === 'phone' || dev.mode === 'laptop';
+        let trans;
+        let move = 0;
+        let press = 0;
+        if (seg.tap) {
+          move = ease(part(s, 0.05, 0.42));
+          press = part(s, 0.42, 0.55);
+          trans = ease(part(s, 0.55, 0.85));
+        } else {
+          trans = ease(part(s, 0.1, 0.9));
+        }
+        const curScroll = isLong(seg.dev, seg.i) ? 1 : 0;
+        if (push) {
+          put(seg.dev, seg.i, { scroll: curScroll, tx: trans * 30, z: 1 });
+          put(seg.dev, seg.i + 1, { op: trans > 0 ? 1 : 0, tx: (1 - trans) * -100, z: 2 });
+        } else {
+          put(seg.dev, seg.i, { scroll: curScroll, z: 1 });
+          put(seg.dev, seg.i + 1, { op: trans, z: 2 });
+        }
+        name = screensOf(seg.dev)[trans < 0.5 ? seg.i : seg.i + 1].name;
+        if (seg.tap) {
+          const from = dev.taps?.[seg.i - 1] || START_POINT;
+          pointer = { mode: dev.mode, from, at: seg.tap, move, press, s };
+        }
+      } else if (seg.type === 'morph') {
+        const lastA = screensOf('a').length - 1;
+        put('a', lastA, { op: 1 - morphT, scroll: isLong('a', lastA) ? 1 : 0, z: 1 });
+        put('b', 0, { op: morphT, z: 2 });
+        name = morphT < 0.5 ? screensOf('a')[lastA].name : screensOf('b')[0].name;
+      } else {
+        const li = last.screens.length - 1;
+        put(lastKey, li, { scroll: isLong(lastKey, li) ? 1 : 0 });
+        name = data.finale && (seg.type === 'tail' || finT > 0.3) ? FINALE_NAME : last.screens[li].name;
+      }
+
+      ['a', 'b'].forEach((key) => {
+        const dev = data[key];
+        if (!dev) return;
+        dev.screens.forEach((screen, i) => {
+          const img = imgRefs.current[key][i];
+          if (!img) return;
+          const st = show[key].get(i);
+          if (!st || st.op <= 0) {
+            if (img.style.visibility !== 'hidden') img.style.visibility = 'hidden';
+            return;
+          }
+          const ratio = ratioOf(screen.src) || sh / sw;
+          const extra = S.fits[key][i] === 'long' ? Math.max(0, sw * ratio - sh) : 0;
+          img.style.visibility = 'visible';
+          img.style.opacity = st.op;
+          img.style.zIndex = st.z;
+          img.style.transform = `translate3d(${st.tx}%, ${-st.scroll * extra}px, 0)`;
+        });
+      });
+
+      // האצבע (או העכבר): זזה אל המקום, לוחצת, ועיגול מתרחב מהלחיצה
+      const finger = fingerRef.current;
+      const cursor = cursorRef.current;
+      const ring = ringRef.current;
+      if (pointer) {
+        const useCursor = pointer.mode === 'laptop' || pointer.mode === 'monitor';
+        const el = useCursor ? cursor : finger;
+        const other = useCursor ? finger : cursor;
+        other.style.opacity = 0;
+        const x = (lerp(pointer.from.x, pointer.at.x, pointer.move) / 100) * sw;
+        const y = (lerp(pointer.from.y, pointer.at.y, pointer.move) / 100) * sh;
+        const vis = part(pointer.s, 0, 0.08) * (1 - part(pointer.s, 0.62, 0.72));
+        el.style.opacity = vis;
+        el.style.transform = `translate(${x}px, ${y}px) scale(${1 - 0.3 * Math.sin(pointer.press * Math.PI)})`;
+        const rx = (pointer.at.x / 100) * sw;
+        const ry = (pointer.at.y / 100) * sh;
+        ring.style.opacity = pointer.press > 0 && pointer.press < 1 ? 1 - pointer.press : 0;
+        ring.style.transform = `translate(${rx}px, ${ry}px) scale(${1 + pointer.press * 1.8})`;
+      } else {
+        finger.style.opacity = 0;
+        cursor.style.opacity = 0;
+        ring.style.opacity = 0;
+      }
+
+      // בסוף: כל המסכים יוצאים מהמכשיר ונפתחים למניפה
+      if (S.finale) {
+        const n = cardRefs.current.length;
+        cardRefs.current.forEach((card, i) => {
+          if (!card) return;
+          const p = S.finale.positions[i];
+          const start = 0.2 + (i / Math.max(1, n)) * 0.45;
+          const t = ease(part(finT, start, start + 0.3));
+          card.style.opacity = clamp(t * 3);
+          card.style.visibility = t > 0 ? 'visible' : 'hidden';
+          card.style.transform = `translate(-50%, -50%) translate(${p.x * t}px, ${p.y * t}px) rotate(${p.rot * t}deg) scale(${lerp(0.4, 1, t)})`;
+        });
+      }
+
+      // הכותרת: שם הפרויקט ושם המסך הנוכחי
+      if (name !== lastName) {
+        lastName = name;
+        const el = nameRef.current;
+        el.textContent = name;
+        if (!reduce && el.animate) {
+          el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+        }
+      }
+
+      if (barRef.current) barRef.current.style.transform = `scaleX(${pos / T.total})`;
+    };
+
+    const request = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        frame();
+      });
+    };
+    const relayout = () => {
+      layout();
+      request();
+    };
+
+    layout();
+    frame();
+    // אחרי שהגופן נטען הכותרת יכולה לשנות גובה, אז מודדים שוב
+    document.fonts?.ready.then(relayout);
+    L.current.relayout = relayout;
+
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', relayout);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', request);
+      window.removeEventListener('resize', relayout);
+    };
+  }, [data, brand, last, lastKey]);
+
+  // כשתמונה בלי גודל ידוע נטענת, מודדים אותה ובונים מחדש את ציר הזמן
+  const onImgLoad = (event, src) => {
+    const img = event.currentTarget;
+    fillBelow(img);
+    if (ratios.current.has(src) || !img.naturalWidth) return;
+    ratios.current.set(src, img.naturalHeight / img.naturalWidth);
+    L.current.relayout?.();
+  };
+
+  const cssVars = {
+    '--show-start': settings.stageStart,
+    '--device-body': settings.deviceBody,
+    '--device-bezel': settings.deviceBezel,
+    '--laptop-base': settings.laptopBase,
+    '--tap-dot': settings.tapDot,
+    '--tap-border': settings.tapBorder,
+    '--tap-ring': settings.ring,
+    '--show-progress': settings.progress,
+  };
+
+  const renderScreens = (key) =>
+    data[key]?.screens.map((screen, i) => (
+      <img
+        key={`${key}-${screen.src}-${i}`}
+        ref={(el) => { imgRefs.current[key][i] = el; }}
+        src={screen.src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        onLoad={(e) => onImgLoad(e, screen.src)}
+      />
+    ));
+
+  return (
+    <section ref={sectionRef} className={styles.show} style={cssVars} aria-label={`הדגמה של ${project.name}`}>
+      <div ref={stageRef} className={styles.stage}>
+        <div className={styles.cap} aria-hidden="true">
+          <span className={styles.capProject}>{project.name}</span>
+          <h3 ref={nameRef} className={styles.capName} />
+        </div>
+
+        <div ref={areaRef} className={styles.area} aria-hidden="true">
+          {data.a.mode === 'laptop' && <div ref={baseRef} className={styles.base} />}
+          {(data.a.mode === 'monitor' || data.a.mode === 'kiosk') && (
+            <div ref={standRef} className={styles.stand}>
+              <i className={styles.neck} />
+              <i className={styles.foot} />
+            </div>
+          )}
+
+          <div ref={deviceRef} className={styles.device}>
+            <div className={styles.screen}>
+              {renderScreens('a')}
+              {renderScreens('b')}
+              <div ref={ringRef} className={styles.ring} />
+              <div ref={fingerRef} className={styles.finger} />
+              <svg ref={cursorRef} className={styles.cursor} viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 2 L4 19 L8.5 14.8 L11.6 21.5 L14.6 20.1 L11.6 13.6 L17.8 13.6 Z" />
+              </svg>
+            </div>
+          </div>
+
+          {data.finale &&
+            last.screens.map((screen, i) => (
+              <div
+                key={`card-${screen.src}-${i}`}
+                ref={(el) => { cardRefs.current[i] = el; }}
+                className={styles.card}
+              >
+                <img src={screen.src} alt="" loading="lazy" decoding="async" />
+              </div>
+            ))}
+        </div>
+
+        <div className={styles.bar}>
+          <i ref={barRef} />
+        </div>
+      </div>
+    </section>
+  );
+}

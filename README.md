@@ -19,6 +19,8 @@
 - src/data/categories.js: הסקשנים בדף הבית
 - src/data/site.js: פרטי קשר, טקסט הפתיח וקצת עליי
 - src/styles/tokens.css: כל הצבעים, הגדלים והרווחים של האתר במקום אחד
+- src/data/animations.js: כל הזמנים, המהירויות והצבעים של האנימציות (מסך הטעינה, הריבועים, המעבר לעמוד פרויקט וההדגמה בגלילה). כל מספר מוסבר שם במילים
+- scripts/apply-screens.mjs: מכניס את המסכים של ההדגמה (השדה show) לכל פרויקט מתוך קבצי JSON. הפעלה: node scripts/apply-screens.mjs <תיקייה>
 - src/components: החלקים של האתר (תפריט, פתיח, ריבוע פרויקט, קצת עליי, צור קשר ועוד)
 - src/pages: דף הבית, עמוד פרויקט ועמוד "לא נמצא"
 - public/images: כל התמונות. public/fonts: הגופן Heebo
