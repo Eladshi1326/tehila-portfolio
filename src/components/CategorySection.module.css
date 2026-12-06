@@ -13,18 +13,18 @@
 .titleRow {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 22px;
 }
 
+/* האייקון של הקטגוריה, בלי רקע */
 .icon {
   flex: 0 0 auto;
-  width: 76px;
-  height: 76px;
-  border-radius: 22px;
-  background: var(--color-primary-soft);
   display: flex;
-  align-items: center;
-  justify-content: center;
+}
+
+.icon svg {
+  width: 64px;
+  height: 64px;
 }
 
 .title {
@@ -38,16 +38,6 @@
   margin: 0;
   font-size: 21px;
   color: var(--color-muted);
-}
-
-.count {
-  padding: 12px 26px;
-  border-radius: 99px;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  font-size: 18px;
-  font-weight: 700;
-  white-space: nowrap;
 }
 
 /* ארבעה ריבועים בשורה, כולם באותו רוחב */
@@ -85,10 +75,9 @@
     gap: 14px;
   }
 
-  .icon {
-    width: 56px;
-    height: 56px;
-    border-radius: var(--radius-sm);
+  .icon svg {
+    width: 44px;
+    height: 44px;
   }
 
   .title {
@@ -99,10 +88,6 @@
     font-size: 15px;
   }
 
-  .count {
-    padding: 8px 16px;
-    font-size: 14px;
-  }
 
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

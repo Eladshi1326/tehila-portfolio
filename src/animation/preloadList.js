@@ -3,7 +3,8 @@
 //    החלקים של מסך הטעינה ותמונת הפתיח, ואחריהם הלוגואים של הפרויקטים והתמונה של "קצת עליי".
 //    אם נכנסו ישר לעמוד פרויקט, גם שלושת המסכים הראשונים של כל מכשיר בהדגמה שלו.
 // 2. כל שאר המסכים נטענים ברקע אחרי מסך הטעינה (ראו preloader.js):
-//    קודם המסך הראשון של כל פרויקט, ואחר כך כל השאר, פרויקט אחרי פרויקט לפי הסדר בדף הבית.
+//    פרויקט שלם אחרי פרויקט שלם, מהפרויקט העליון בדף הבית ועד התחתון,
+//    ובתוך כל פרויקט לפי הסדר שבו המסכים מופיעים בהדגמה.
 // כל תמונה מופיעה ברשימות פעם אחת בלבד.
 import { projects } from '../data/projects.js';
 import { categories } from '../data/categories.js';
@@ -84,7 +85,7 @@ export function buildPreloadList(pathname = '/') {
   const ordered = projectsInHomeOrder();
   const background = [];
   const add = (project, list) => unique(list).forEach((src) => background.push({ src, project: project.id }));
-  ordered.forEach((p) => add(p, firstScreens(p)));
+  // מלמעלה למטה: כל המסכים של הפרויקט העליון, אחר כך של הבא אחריו, וכן הלאה
   ordered.forEach((p) => add(p, [...showDevices(p).flat(), ...collect(p)]));
 
   // heavy: מסכים מתוך home שלא כדאי לפענח מראש (הם יכולים להיות ארוכים מאוד)

@@ -1,6 +1,10 @@
 /* ההדגמה של הפרויקט. הצבעים והזמנים מגיעים מ src/data/animations.js */
 .show {
   position: relative;
+  /* הרצועה התחתונה של הבמה שמורה לחץ ולפס: אף מכשיר או כרטיס לא נכנס אליה */
+  --show-foot: 76px;
+  --skip-bottom: 28px;
+  --bar-bottom: 14px;
 }
 
 /* הבמה נשארת במקום מתחת לתפריט בזמן שגוללים */
@@ -45,8 +49,11 @@
 
 .area {
   position: relative;
+  z-index: 0;
   flex: 1;
   width: 100%;
+  /* האזור נגמר מעל הרצועה של החץ והפס, אז המכשירים והכרטיסים (שנמדדים לפי האזור) תמיד מעליה */
+  margin-bottom: var(--show-foot);
   /* רשת המסכים בסוף נגללת בתוך האזור ולא עולה על הכותרת */
   overflow: hidden;
 }
@@ -212,10 +219,11 @@
 /* חץ שקט מעל הפס: מדלג לסוף ההדגמה. בלי מילוי, רק קו דק בצבע הטקסט */
 .skip {
   position: absolute;
-  bottom: 34px;
+  bottom: var(--skip-bottom);
   left: 50%;
   transform: translateX(-50%);
-  z-index: 5;
+  /* תמיד מעל כל מה שבבמה */
+  z-index: 20;
   width: 38px;
   height: 38px;
   padding: 0;
@@ -250,7 +258,8 @@
 /* הפס הקטן למטה שמראה כמה מההדגמה עברנו */
 .bar {
   position: absolute;
-  bottom: 18px;
+  z-index: 20;
+  bottom: var(--bar-bottom);
   left: 50%;
   transform: translateX(-50%);
   width: min(320px, 60vw);
@@ -269,6 +278,12 @@
 }
 
 @media (max-width: 760px) {
+  .show {
+    --show-foot: 68px;
+    --skip-bottom: 24px;
+    --bar-bottom: 12px;
+  }
+
   .cap {
     height: 92px;
     margin-top: 2vh;

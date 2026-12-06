@@ -45,21 +45,21 @@
 
 .features li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
   font-size: 22px;
   color: #2e2640;
 }
 
-.check {
+/* נקודה סגולה קטנה לפני כל שורה */
+.dot {
   flex: 0 0 auto;
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  background: var(--color-primary-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  /* באמצע הגובה של השורה הראשונה */
+  margin-top: 0.58em;
 }
 
 @media (max-width: 1024px) {
@@ -88,9 +88,8 @@
     font-size: 16px;
   }
 
-  .check {
-    width: 28px;
-    height: 28px;
-    border-radius: 9px;
+  .dot {
+    width: 7px;
+    height: 7px;
   }
 }

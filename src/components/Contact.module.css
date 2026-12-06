@@ -38,19 +38,17 @@
   border-color: var(--color-primary);
 }
 
+/* האייקון לבד, בלי ריבוע צבעוני מסביב */
 .icon {
   flex: 0 0 auto;
-  width: 64px;
-  height: 64px;
-  border-radius: 18px;
-  background: var(--color-primary-soft);
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .icon.whatsapp {
-  background: #e7f9ee;
   color: #1faa53;
 }
 
@@ -103,9 +101,8 @@
   }
 
   .icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
+    width: 30px;
+    height: 30px;
   }
 
   .label {

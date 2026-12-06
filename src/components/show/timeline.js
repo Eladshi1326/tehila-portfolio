@@ -14,10 +14,9 @@ export function fitOf(ratio, sw, sh, wide = false) {
   return 'top';
 }
 
-// כמה גלילה לוקח לעבור על דף ארוך
-function scrollWeight(ratio, sw, sh) {
-  const extra = (sw * ratio) / sh - 1;
-  return clamp(extra * settings.scrollPerScreen, settings.scrollMin, settings.scrollMax);
+// כמה גלילה לוקח לגלול בדף ארוך, לפי המרחק בפועל (במסכים). גלילה קצרה לוקחת פחות
+function scrollWeight(screensAway) {
+  return clamp(screensAway * settings.scrollPerScreen, settings.scrollMin, settings.scrollMax);
 }
 
 // בדף ארוך: לאיזה מקום (0 למעלה, 1 למטה) צריך לגלול כדי שהלחיצה תהיה בתוך המסך.
@@ -38,28 +37,47 @@ export function buildTimeline(data, ratioOf, screens, panWeight = 0) {
 
   const addDevice = (dev, key) => {
     const { sw, sh } = screens[key];
+    // במחשב: גוללים רק עד שהלחיצה נראית ולא חוזרים למעלה. בטלפון ובעמדה: כל הדף ואז חזרה
+    const toTap = !!settings.scrollToTap?.[dev.mode];
     dev.screens.forEach((screen, i) => {
       const ratio = ratioOf(screen.src);
       const long = fitOf(ratio, sw, sh) === 'long';
-      if (long) add({ type: 'view', dev: key, i, long: true }, scrollWeight(ratio, sw, sh));
-      else add({ type: 'view', dev: key, i, long: false }, settings.hold);
-      if (i < dev.screens.length - 1) {
-        const tap = dev.taps?.[i] || null;
-        // לפני לחיצה בדף ארוך: גוללים בחזרה עד שהמקום של הלחיצה נראה במסך
-        let scrollAt = long ? 1 : 0;
-        if (long && tap) {
-          const to = tapScroll(ratio, sw, sh, tap);
-          const screensAway = ((1 - to) * (sw * ratio - sh)) / sh;
-          // אם הלחיצה כבר כמעט במקום, לא גוללים בכלל (וגם לא קופצים)
-          if (screensAway > 0.02) {
-            const w = clamp(screensAway * settings.seekPerScreen, settings.seekMin, settings.seekMax);
-            add({ type: 'seek', dev: key, i, from: 1, to }, w);
-            scrollAt = to;
-          }
+      const hasNext = i < dev.screens.length - 1;
+      const tap = hasNext ? dev.taps?.[i] || null : null;
+      const extra = long ? sw * ratio - sh : 0;
+      // מאיפה עד איפה הדף נגלל לפני המעבר (0 למעלה, 1 למטה)
+      let scrollAt = long ? 1 : 0;
+
+      if (long && tap && toTap) {
+        // הלחיצה כבר נראית במסך הראשון: לא גוללים בכלל, רק עצירה קצרה ולחיצה
+        const y = (tap.y / 100) * sw * ratio;
+        scrollAt = y <= sh * settings.tapVisible ? 0 : tapScroll(ratio, sw, sh, tap);
+        const away = (scrollAt * extra) / sh;
+        if (away > 0.02) add({ type: 'view', dev: key, i, long: true, to: scrollAt }, scrollWeight(away));
+        else {
+          scrollAt = 0;
+          add({ type: 'view', dev: key, i, long: false }, settings.hold);
         }
-        const w = tap ? settings.tap : key === 'a' && data.b ? settings.pageChange : settings.swipe;
-        add({ type: 'change', dev: key, i, tap: tap || null, scrollAt }, w);
+      } else if (long) {
+        add({ type: 'view', dev: key, i, long: true, to: 1 }, scrollWeight(extra / sh));
+      } else {
+        add({ type: 'view', dev: key, i, long: false }, settings.hold);
       }
+
+      if (!hasNext) return;
+      // בטלפון ובעמדה: לפני לחיצה בדף ארוך גוללים בחזרה עד שהמקום של הלחיצה נראה במסך
+      if (long && tap && !toTap) {
+        const to = tapScroll(ratio, sw, sh, tap);
+        const screensAway = ((1 - to) * extra) / sh;
+        // אם הלחיצה כבר כמעט במקום, לא גוללים בכלל (וגם לא קופצים)
+        if (screensAway > 0.02) {
+          const w = clamp(screensAway * settings.seekPerScreen, settings.seekMin, settings.seekMax);
+          add({ type: 'seek', dev: key, i, from: 1, to }, w);
+          scrollAt = to;
+        }
+      }
+      const w = tap ? settings.tap : key === 'a' && data.b ? settings.pageChange : settings.swipe;
+      add({ type: 'change', dev: key, i, tap: tap || null, scrollAt }, w);
     });
   };
 

@@ -6,6 +6,7 @@ import { show as settings } from '../../data/animations.js';
 import { clamp, ease, lerp, seg as part } from '../../animation/math.js';
 import { mixColor, textColorsFor } from '../../animation/color.js';
 import { prefersReducedMotion } from '../../animation/reducedMotion.js';
+import { jumpScroll } from '../../animation/jumpScroll.js';
 import { getShow } from './getShow.js';
 import { deviceGeometry, finaleLayout } from './geometry.js';
 import { PRESS, cursorSize, devOfSeg, isComputer, planPointer, pointerAt } from './pointer.js';
@@ -245,7 +246,8 @@ function Stage({ project, data }) {
         put('a', 0, {});
         name = screensOf('a')[0].name;
       } else if (seg.type === 'view') {
-        put(seg.dev, seg.i, { scroll: seg.long ? s : 0 });
+        // דף ארוך נגלל מלמעלה עד seg.to (במחשב עם לחיצה: רק עד שהלחיצה נראית)
+        put(seg.dev, seg.i, { scroll: seg.long ? s * (seg.to ?? 1) : 0 });
         name = screensOf(seg.dev)[seg.i].name;
       } else if (seg.type === 'seek') {
         // גלילה חזרה בדף הארוך, עד שהמקום של הלחיצה הבאה בתוך המסך
@@ -402,14 +404,14 @@ function Stage({ project, data }) {
     '--show-progress': settings.progress,
   };
 
-  // גלילה חלקה לסוף ההדגמה, אל החלק הבא בעמוד
+  // קפיצה מיידית לסוף ההדגמה, אל החלק הבא בעמוד (בלי גלילה רכה שמריצה את כל ההדגמה מהר)
   const skipShow = () => {
     const section = sectionRef.current;
     if (!section) return;
     const header = document.querySelector('header');
     const headerH = header ? header.getBoundingClientRect().height : 0;
     const end = section.getBoundingClientRect().bottom + window.scrollY - headerH;
-    window.scrollTo({ top: end, behavior: 'smooth' });
+    jumpScroll(Math.round(end));
   };
 
   const renderScreens = (key) =>

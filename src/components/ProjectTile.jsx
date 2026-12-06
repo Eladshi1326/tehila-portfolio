@@ -1,11 +1,10 @@
-// ריבוע של פרויקט בדף הבית: הלוגו על רקע בצבע המותג, שם, תיאור קצר וחץ.
+// ריבוע של פרויקט בדף הבית: הלוגו על רקע בצבע המותג, שם ותיאור קצר.
 // לחיצה פותחת את עמוד הפרויקט: המסגרת של הריבוע גדלה והופכת לעמוד, והלוגו עובר למקום של הכותרת (ראו ForwardLayer).
 // data-part מסמן את שני החלקים של הריבוע בשביל המעבר: הריבוע הצבעוני (color) והחלק הלבן (info).
 // הריבוע עולה למקום כשהוא נכנס למסך (ראו CategorySection).
 import { Link } from 'react-router-dom';
 import { transitionStore } from '../animation/transitionStore.js';
 import { prefersReducedMotion } from '../animation/reducedMotion.js';
-import Icon from './Icon.jsx';
 import styles from './ProjectTile.module.css';
 
 export default function ProjectTile({ project }) {
@@ -34,9 +33,6 @@ export default function ProjectTile({ project }) {
             <h3 className={styles.name}>{project.name}</h3>
             <p className={styles.subtitle}>{project.subtitle}</p>
           </div>
-          <span className={styles.arrow}>
-            <Icon name="arrow" size={18} color="var(--color-primary)" strokeWidth={2} />
-          </span>
         </div>
       </Link>
     </div>
