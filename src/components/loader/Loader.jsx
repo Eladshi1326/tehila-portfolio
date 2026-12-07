@@ -39,8 +39,6 @@ export default function Loader({ onDone }) {
     const reduce = prefersReducedMotion();
     const create = reduce ? createSimpleScene : concept === 'canvas' ? createDesignCanvas : createInfiniteWall;
     const scene = create(stageRef.current, hooks, concept);
-    // מסך הטעינה כבר מוצג. מעכשיו הרקע הראשון של הדף (ב index.html) כבר לא צריך
-    delete document.documentElement.dataset.boot;
     performance.mark('loader-shown');
     let alive = true;
     // האנימציה מתחילה ברגע שהתמונות והגופן שלה מוכנים (ולא מחכה להם יותר מ 1.5 שניות)
@@ -48,9 +46,12 @@ export default function Loader({ onDone }) {
       if (!alive) return;
       performance.mark('loader-start');
       scene.start();
+      // מסך הטעינה כבר מצייר. מעכשיו הרקע הראשון של הדף (ב index.html), שגם מסתיר את האתר שמאחוריו, כבר לא צריך
+      delete document.documentElement.dataset.boot;
     });
     return () => {
       alive = false;
+      delete document.documentElement.dataset.boot;
       scene.destroy();
     };
   }, [onDone]);

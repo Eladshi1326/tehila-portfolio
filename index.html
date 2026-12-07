@@ -57,6 +57,8 @@
       html[data-boot='canvas'] { background: #f1edf6; }
       html[data-boot='wall'] { background: #120b1d radial-gradient(120% 90% at 50% 55%, #24163a 0%, #170e26 55%, #0d0815 100%) no-repeat fixed; }
       html[data-boot] body { background: transparent; }
+      /* עד שמסך הטעינה מתחיל לצייר, האתר שמאחוריו לא מוצג בכלל (אחרת רואים לרגע את הפתיח והתמונה שלו) */
+      html[data-boot] #root > :not([role='status']) { visibility: hidden; }
     </style>
   </head>
   <body>
