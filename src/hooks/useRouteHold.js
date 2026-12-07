@@ -1,9 +1,9 @@
-// חזרה מעמוד פרויקט לדף הבית עם כיווץ לריבוע (כפתור החזרה בעמוד או של הדפדפן).
-// קישור מהתפריט (שם, בית או סקשן) הולך ישר לסקשן, ראו useScrollOnNavigate.
+// חזרה מעמוד פרויקט לדף הבית עם כיווץ לריבוע: בכפתור החזרה של הדפדפן, או בקישור בתפריט (שם, בית או סקשן).
+// מהתפריט: אחרי הכיווץ גוללים בעדינות לסקשן שביקשו (בית: לראש הדף). בכפתור החזרה: נשארים בריבוע.
 // הכתובת כבר מתחלפת, אבל עמוד הפרויקט נשאר מוצג עוד רגע, עד שהריבוע הגדול מכסה אותו.
 // רק אז מוצג דף הבית (ראו BackLayer). מחזיר את הכתובת שצריך להציג כרגע.
 import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigationType } from 'react-router-dom';
 import { transitionStore } from '../animation/transitionStore.js';
 import { getProject } from '../data/projects.js';
 
@@ -13,26 +13,31 @@ const PROJECT_PATH = /^\/projects\/([^/]+)/;
 const projectLeft = (from, to) => {
   const match = from.pathname.match(PROJECT_PATH);
   if (!match || to.pathname !== '/') return null;
-  // קישור מהתפריט לסקשן בדף הבית: הולכים ישר לסקשן, בלי לחזור קודם לריבוע של הפרויקט
-  if (to.hash) return null;
   return getProject(match[1]) || null;
 };
 
 export default function useRouteHold() {
   const location = useLocation();
+  const navType = useNavigationType();
   const { released } = useSyncExternalStore(transitionStore.subscribe, transitionStore.get);
   const [prev, setPrev] = useState(location);
   const [held, setHeld] = useState(null);
+  // לאיזה סקשן גוללים אחרי הכיווץ: רק מקישור בתפריט. בחזרה בדפדפן (POP) הסקשן בכתובת ישן, ונשארים בריבוע
+  const [section, setSection] = useState(null);
 
   // הכתובת השתנתה: בודקים מיד (עוד לפני שהעמוד מתחלף) אם זו חזרה מפרויקט
   if (location !== prev) {
     setPrev(location);
-    setHeld(projectLeft(prev, location) ? prev : null);
+    const leaving = projectLeft(prev, location);
+    setHeld(leaving ? prev : null);
+    setSection(leaving && navType !== 'POP' ? location.hash.replace('#', '') || null : null);
   }
 
   // מתחילים את החזרה (לפני שמשהו אחר גולל את הדף)
   useLayoutEffect(() => {
-    if (held) transitionStore.startBack(projectLeft(held, { pathname: '/' }));
+    if (held) transitionStore.startBack(projectLeft(held, { pathname: '/' }), section);
+    // הסקשן נקבע יחד עם held, באותו רגע
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [held]);
 
   // דף הבית כבר מוצג: אין יותר מה להחזיק

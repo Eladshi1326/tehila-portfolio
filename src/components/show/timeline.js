@@ -63,8 +63,8 @@ export function buildTimeline(data, ratioOf, screens, panWeight = 0) {
         add({ type: 'view', dev: key, i, long: true, to }, scrollWeight((to * extra) / sh));
         scrollAt = to;
         if (tap) {
-          const w = clamp(((to * extra) / sh) * settings.seekPerScreen, settings.seekMin, settings.seekMax);
-          add({ type: 'seek', dev: key, i, from: to, to: 0 }, w);
+          // החזרה למעלה באותו קצב קבוע של הירידה (בלי האצה באמצע), כדי שלא תרגיש כמו קפיצה
+          add({ type: 'seek', dev: key, i, from: to, to: 0, linear: true }, scrollWeight((to * extra) / sh));
           scrollAt = 0;
         }
       } else if (long && tap && (toTap || peek > 0)) {

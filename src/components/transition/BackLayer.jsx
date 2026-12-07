@@ -1,9 +1,9 @@
-// חזרה מעמוד פרויקט לדף הבית (כפתור החזרה, השם בתפריט או כל קישור בתפריט), בדיוק הפוך מהכניסה:
+// חזרה מעמוד פרויקט לדף הבית (כפתור החזרה של הדפדפן, השם או כל קישור בתפריט), בדיוק הפוך מהכניסה:
 // 1. עמוד הפרויקט עוד מוצג, והשכבה מופיעה מעליו בהדרגה: הפס עם הלוגו במקום, ומתחתיו רקע העמוד.
 // 2. דף הבית מוצג מתחתיה, גלול כך שהריבוע של הפרויקט נראה (במקום שבו לחצו עליו, אם אפשר).
 // 3. הפס מתכווץ לריבוע הצבעוני, הרקע לחלק הלבן, והלוגו חוזר למקום ולגודל שלו בריבוע.
 //    בסוף השם, התיאור והחץ מופיעים בחזרה, ואז מוצג הריבוע האמיתי.
-// 4. אם הקישור היה לסקשן בדף הבית (למשל "צור קשר"), גוללים אליו בעדינות.
+// 4. אם הגיעו מקישור בתפריט, גוללים בעדינות לסקשן שביקשו (בית: לראש הדף).
 import { useLayoutEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { animate } from 'motion/react';
@@ -13,36 +13,35 @@ import { prefersReducedMotion } from '../../animation/reducedMotion.js';
 import { showNow } from '../../animation/reveal.js';
 import { jumpScroll } from '../../animation/jumpScroll.js';
 import { focusElement, focusSection } from '../../animation/focus.js';
+import { scrollToSection as scrollToHomeSection } from '../../animation/sectionScroll.js';
 import { cloneInfo, lockPage, tileParts, unlockPage, whenLoaded } from '../../animation/cardMorph.js';
 import { animateState, applyState, pageState, placeLogo, tileState } from './morphStates.js';
 import { measureIntro } from './measureIntro.js';
 import MorphLayer from './MorphLayer.jsx';
 
-// אחרי החזרה: אם ביקשו סקשן בדף הבית, גוללים אליו והפוקוס של המקלדת עובר אליו.
-// אם לא, והפוקוס אבד בדרך, הוא חוזר לריבוע של הפרויקט שממנו יצאו
-function scrollToSection(projectId) {
-  const id = window.location.hash.replace('#', '');
-  if (!id) {
-    // מחכים פריים, עד שהריבוע האמיתי שוב גלוי (אי אפשר לשים פוקוס על משהו מוסתר)
-    requestAnimationFrame(() => {
-      const current = document.activeElement;
-      if (!current || current === document.body || current.tagName === 'MAIN') {
-        focusElement(document.querySelector(`main [data-tile="${projectId}"] a`));
-      }
-    });
-    return;
-  }
+// אחרי החזרה לריבוע: אם הגיעו מקישור בתפריט, גוללים בעדינות לסקשן (בית: לראש הדף), והפוקוס של המקלדת עובר אליו.
+// אחרת (כפתור החזרה בדפדפן) נשארים בריבוע, ואם הפוקוס אבד בדרך הוא חוזר לריבוע של הפרויקט שממנו יצאו
+function scrollToSection(projectId, section) {
+  // מחכים פריים, עד שהריבוע האמיתי שוב גלוי (אי אפשר לשים פוקוס על משהו מוסתר)
   requestAnimationFrame(() => {
-    document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-    focusSection(id);
+    if (section) {
+      scrollToHomeSection(section);
+      focusSection(section);
+      return;
+    }
+    const current = document.activeElement;
+    if (!current || current === document.body || current.tagName === 'MAIN') {
+      focusElement(document.querySelector(`main [data-tile="${projectId}"] a`));
+    }
   });
 }
 
 // סוף החזרה: אפשר שוב לגלול וללחוץ, ואז אם צריך גוללים לסקשן
 function finish(projectId) {
+  const { section } = transitionStore.get();
   unlockPage();
   transitionStore.end();
-  scrollToSection(projectId);
+  scrollToSection(projectId, section);
 }
 
 // הגלילה בדף הבית: לאותו מקום שבו לחצו על הריבוע, או כך שהריבוע יהיה באמצע המסך

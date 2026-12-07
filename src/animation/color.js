@@ -36,9 +36,12 @@ export function isLight(hex) {
   return contrastWithDark > contrastWithWhite || l > projectIntro.lightLimit;
 }
 
-// מותג בהיר מאוד: על הקרם של האתר הוא נראה כמו בלוק לבן מקרי, אז במקומו משתמשים בקרם
+// מותג בהיר מאוד וכמעט בלי צבע (לבן או אפור בהיר): על הקרם של האתר הוא נראה כמו בלוק לבן מקרי,
+// אז במקומו משתמשים בקרם. מותג בהיר שיש בו צבע (למשל התכלת של Happy Tails) נשאר בצבע שלו
 export function isPale(hex) {
-  return lightness(toRgb(hex)) > projectIntro.paleLimit;
+  const rgb = toRgb(hex);
+  const tint = Math.max(...rgb) - Math.min(...rgb);
+  return lightness(rgb) > projectIntro.paleLimit && tint < projectIntro.paleTint;
 }
 
 // צבע הפס של הפתיח והצבע שההדגמה משתלטת בו: צבע המותג, או הקרם של האתר למותג בהיר מאוד

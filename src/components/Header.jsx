@@ -47,7 +47,7 @@ export default function Header({ inert = false }) {
       scrollToSection(target);
       focusSection(target);
     } else {
-      // מעמוד פרויקט עוברים ישר לסקשן בדף הבית (גם בית, עם #top), בלי לחזור קודם לריבוע של הפרויקט
+      // מעמוד פרויקט: הפרויקט מתכווץ חזרה לריבוע שלו, ואז גוללים בעדינות לסקשן (גם בית, עם #top). ראו useRouteHold
       navigate(`/#${target}`);
     }
   };

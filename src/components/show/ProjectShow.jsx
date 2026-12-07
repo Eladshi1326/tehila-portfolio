@@ -307,7 +307,7 @@ function Stage({ project, data }) {
         name = screensOf(seg.dev)[seg.i].name;
       } else if (seg.type === 'seek') {
         // גלילה חזרה בדף הארוך, עד שהמקום של הלחיצה הבאה בתוך המסך
-        put(seg.dev, seg.i, { scroll: lerp(seg.from, seg.to, ease(s)) });
+        put(seg.dev, seg.i, { scroll: lerp(seg.from, seg.to, seg.linear ? s : ease(s)) });
         name = screensOf(seg.dev)[seg.i].name;
       } else if (seg.type === 'change') {
         // המסך הבא פשוט מופיע מיד אחרי הלחיצה, כמו באפליקציה אמיתית: בלי החלקה מהצד ובלי דהייה

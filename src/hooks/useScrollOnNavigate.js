@@ -1,6 +1,6 @@
 // בכל מעבר בין עמודים: אם בכתובת יש שם של סקשן (למשל /#apps) גוללים אליו,
 // ואם אין, חוזרים לראש העמוד.
-// בחזרה מעמוד פרויקט בלי סקשן (כפתור החזרה), המעבר עצמו גולל למקום של הריבוע.
+// בחזרה מעמוד פרויקט, המעבר עצמו גולל למקום של הריבוע (ואחר כך לסקשן שביקשו בתפריט, ראו BackLayer).
 import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { transitionStore } from '../animation/transitionStore.js';
