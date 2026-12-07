@@ -23,6 +23,10 @@
 .loader {
   position: fixed;
   inset: 0;
+  /* בטלפון, כששורת הכתובת של הדפדפן נעלמת, המסך גבוה יותר: מסך הטעינה מכסה גם את הפס שנוסף למטה */
+  bottom: auto;
+  height: 100vh;
+  height: 100lvh;
   z-index: 100;
   overflow: hidden;
 }

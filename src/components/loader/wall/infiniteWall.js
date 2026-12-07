@@ -42,7 +42,8 @@ export function createInfiniteWall(root, hooks) {
   host.innerHTML = template();
   root.appendChild(host);
   // באנדרואיד בלי הטשטוש הכבד בקצוות (ראו InfiniteWall.module.css)
-  if (/Android/i.test(navigator.userAgent)) host.classList.add(s.android);
+  const android = /Android/i.test(navigator.userAgent);
+  if (android) host.classList.add(s.android);
   const el = {};
   host.querySelectorAll('[data-k]').forEach((n) => {
     el[n.dataset.k] = n;
@@ -67,6 +68,8 @@ export function createInfiniteWall(root, hooks) {
     pR: 0,
     // ההתרחקות בהתחלה: 0 מקרוב על המסך של תהילה, 1 במרחק הרגיל. closeScale: כמה קרוב מתחילים
     zoom: 0,
+    tiltX: android ? 42 : 54,
+    android,
     closeScale: 2.6,
     // זמן התנועה של הקיר (ראו wallMotion.js), והזמן הזה ברגע שהאתר מוכן
     tau: 0,

@@ -30,7 +30,8 @@ export function render(w, t) {
   const sw1 = Math.sin(t * 0.42);
   const sw2 = Math.sin(t * 0.29 + 1.1);
   const z = 0;
-  const ax = 54 * tilt + 2.2 * sw2 * sway;
+  // w.tiltX: כמה הקיר נוטה לאחור (באנדרואיד פחות, כדי שפחות מהקיר ייכנס למסך ויעמיס על הכרטיס הגרפי)
+  const ax = (w.tiltX ?? 54) * tilt + 2.2 * sw2 * sway;
   const az = (portrait ? -16 : -21) * tilt + 1.6 * sw1 * sway;
   const ay = (portrait ? 6 : 9) * tilt + 1.4 * sw2 * sway;
   const panX = ((portrait ? 90 : 240) + 30 * sw1) * (1 - flat) * zoom;
@@ -76,6 +77,14 @@ export function render(w, t) {
     }
   } else el.final.style.visibility = 'hidden';
   el.final.classList.toggle(s.done, done);
+
+  // באנדרואיד: ברגע שהקיר ישר, המסך שלה כבר בשכבה נפרדת (final) בדיוק באותו מקום, ולכן הקיר עצמו נעלם בפייד קצר.
+  // כך בצלילה הדפדפן מגדיל רק תמונה אחת, ולא את כל הקיר (שבאנדרואיד ממלא את הזיכרון הגרפי ומתחיל להבהב)
+  if (w.android) {
+    const wallOp = f < w.D_FIN ? 1 : 1 - easeCam(clamp((f - w.D_FIN) / 0.3));
+    el.cam.style.opacity = wallOp.toFixed(3);
+    el.cam.style.visibility = wallOp > 0.001 ? 'visible' : 'hidden';
+  }
 
   // ---- השם והטעינה
   let p = w.loopP(t);
