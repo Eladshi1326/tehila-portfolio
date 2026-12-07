@@ -69,6 +69,8 @@
 <script>
 (function () {
   window.A11yWidgetConfig = { position: 'bottom-right', color: '#5a3553' };
+  // מקום שגררו אליו את הכפתור לא נשמר לביקור הבא: בכל כניסה הוא חוזר לפינה, באותו גובה כמו כפתור הוואטסאפ
+  try { if (!sessionStorage.getItem('a11y-pos-kept')) { localStorage.removeItem('a11y-widget-pos'); sessionStorage.setItem('a11y-pos-kept', '1'); } } catch (e) {}
   var v = new Date().toISOString().slice(0, 10);
   var s = document.createElement('script');
   s.src = 'https://cdn.jsdelivr.net/gh/Eladshi1326/NegiShot@main/dist/accessibility-widget.js?v=' + v;

@@ -1,5 +1,6 @@
-// כשהפוטר נכנס למסך, הכפתורים הצפים (וואטסאפ ונגישות) עולים בדיוק בגובה שלו,
-// כך שהם יושבים מעל הפוטר ולא מסתירים את הטקסט שבו.
+// כשהפוטר נכנס למסך, הכפתורים הצפים (וואטסאפ ונגישות) עולים בצעד אחד חלק בגובה שלו,
+// כך שהם יושבים מעל הפוטר ולא מסתירים את הטקסט שבו. כשהוא יוצא מהמסך הם יורדים בחזרה.
+// לא עוקבים אחרי כל פיקסל של הגלילה: בטלפון (בעיקר באנדרואיד) זה גורם לכפתורים לרעוד.
 // הגובה נשמר במשתנה --float-lift על הדף, והכפתורים זזים לפיו (ראו styles/animations.css).
 import { useEffect, useRef } from 'react';
 
@@ -8,27 +9,23 @@ export default function useLiftFloats() {
 
   useEffect(() => {
     const root = document.documentElement;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const footer = ref.current;
-      if (!footer) return;
-      const lift = Math.max(0, window.innerHeight - footer.getBoundingClientRect().top);
-      root.style.setProperty('--float-lift', `${Math.round(lift)}px`);
+    const footer = ref.current;
+    if (!footer) return undefined;
+    let shown = false;
+    const apply = () => {
+      root.style.setProperty('--float-lift', shown ? `${Math.round(footer.offsetHeight)}px` : '0px');
     };
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    const observer = new ResizeObserver(schedule);
-    observer.observe(document.body);
+    const io = new IntersectionObserver(([entry]) => {
+      shown = entry.isIntersecting;
+      apply();
+    });
+    io.observe(footer);
+    // הגובה של הפוטר יכול להשתנות (למשל בסיבוב הטלפון)
+    const ro = new ResizeObserver(apply);
+    ro.observe(footer);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      observer.disconnect();
+      io.disconnect();
+      ro.disconnect();
       root.style.removeProperty('--float-lift');
     };
   }, []);

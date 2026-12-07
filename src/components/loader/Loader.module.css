@@ -23,10 +23,6 @@
 .loader {
   position: fixed;
   inset: 0;
-  /* בטלפון, כששורת הכתובת של הדפדפן נעלמת, המסך גבוה יותר: מסך הטעינה מכסה גם את הפס שנוסף למטה */
-  bottom: auto;
-  height: 100vh;
-  height: 100lvh;
   z-index: 100;
   overflow: hidden;
 }
@@ -34,6 +30,13 @@
 .stage {
   position: absolute;
   inset: 0;
+}
+
+/* קיר המסכים: בטלפון, כששורת הכתובת של הדפדפן נעלמת, המסך גבוה יותר, אז הוא מכסה גם את הפס שנוסף למטה */
+.loader[data-concept='wall'] {
+  bottom: auto;
+  height: 100vh;
+  height: 100lvh;
 }
 
 /* העותק של העמוד האמיתי שמסך הטעינה מסתיים עליו: אותו עיצוב בדיוק כמו בעמוד עצמו */

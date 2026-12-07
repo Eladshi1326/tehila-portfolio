@@ -14,7 +14,8 @@
   color: #fff;
   /* צל מתחת לכפתור כשהוא לא לחוץ */
   box-shadow: 0 5px 0 #1a9e4b;
-  transition: transform 0.15s, box-shadow 0.15s;
+  /* העלייה מעל הפוטר בצעד אחד חלק (translate, ראו styles/animations.css) */
+  transition: transform 0.15s, box-shadow 0.15s, translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* לחוץ: הכפתור יורד והצל נכנס פנימה */

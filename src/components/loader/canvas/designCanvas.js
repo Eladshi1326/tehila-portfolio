@@ -101,8 +101,13 @@ export function createDesignCanvas(root, hooks) {
     raf = requestAnimationFrame(frame);
   };
 
+  let builtW = 0;
   const onResize = () => {
     if (done) return;
+    // רק הגובה השתנה (בטלפון שורת הכתובת נעלמת או מופיעה): לא בונים מחדש. אחרת, בכל פעם, כל הקנבס
+    // והעותק של הדף נבנים מההתחלה באמצע התנועה, וזה נראה כמו הבהוב
+    if (Math.abs(root.clientWidth - builtW) < 2) return;
+    builtW = root.clientWidth;
     layout(ctx, ...size());
     if (shot) makeShot();
     render(ctx, Math.min(now, ctx.END));
@@ -116,6 +121,7 @@ export function createDesignCanvas(root, hooks) {
     // הגופנים שמסך הטעינה מחכה להם לפני שהוא מתחיל
     fonts: [['900 20px "Heebo Loader"', 'הדמיון'], ['600 11px "Heebo Loader"', '1440']],
     start() {
+      builtW = root.clientWidth;
       layout(ctx, ...size());
       render(ctx, 0);
       t0 = null;

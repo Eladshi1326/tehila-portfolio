@@ -57,7 +57,7 @@ export default function Loader({ onDone }) {
   }, [onDone]);
 
   return (
-    <div className={styles.loader} role="status">
+    <div className={styles.loader} role="status" data-concept={loaderConcept()}>
       {/* לקוראי מסך: הודעה אחת שקטה. כל מה שזז מוסתר מהם */}
       <span className="visually-hidden">טוען את האתר</span>
       <div ref={stageRef} className={styles.stage} aria-hidden="true" />

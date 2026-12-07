@@ -87,6 +87,7 @@ html[data-loading] #a11y-widget-host {
    ואז העיגול עם האיקס (גוררים לשם כדי להסתיר את הכפתור) והחלון שלו לא מוצגים במקום הנכון במסך */
 #a11y-widget-root {
   margin-bottom: var(--float-lift, 0px);
+  transition: margin-bottom 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* אחרי שנכנסים לאתר (בסוף מסך הטעינה, או מיד כשאין מסך טעינה) הכפתורים הצפים נכנסים מהצד שלהם בפייד:
