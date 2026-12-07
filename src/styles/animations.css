@@ -88,3 +88,28 @@ html[data-loading] #a11y-widget-host {
 #a11y-widget-root {
   margin-bottom: var(--float-lift, 0px);
 }
+
+/* אחרי שנכנסים לאתר (בסוף מסך הטעינה, או מיד כשאין מסך טעינה) הכפתורים הצפים נכנסים מהצד שלהם בפייד:
+   וואטסאפ משמאל ונגישות מימין. כפתור הוואטסאפ נוצר רק אחרי מסך הטעינה, וכפתור הנגישות מקבל את האנימציה
+   רק כשהסימון data-loading יורד, כך ששניהם נכנסים יחד. בלי fill בסוף, כדי שההזזה לא תישאר עליהם */
+@keyframes float-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-140%);
+  }
+}
+
+@keyframes float-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(140%);
+  }
+}
+
+[data-float] {
+  animation: float-in-left 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards;
+}
+
+html:not([data-loading]) #a11y-widget-root {
+  animation: float-in-right 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards;
+}

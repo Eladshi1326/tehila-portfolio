@@ -1,5 +1,5 @@
 // טעינת התמונות של האתר, לפי הרשימות ב preloadList.js.
-// מסך הטעינה מחכה רק לקבוצות first ו home. כל שאר המסכים נטענים ברקע אחרי מסך הטעינה,
+// מסך הטעינה מחכה רק לקבוצות first ו home. כל שאר המסכים נטענים ברקע ברגע שהן מוכנות (גם בזמן שמסך הטעינה עוד רץ),
 // בשקט, כמה תמונות במקביל, רק לזיכרון של הדפדפן ובלי לפענח אותן מראש
 // (כדי שדפים ארוכים מאוד לא יתפסו זיכרון בטלפון).
 // תמונה שנכשלה נספרת כגמורה, כדי ששום דבר אף פעם לא ייתקע.
@@ -66,6 +66,8 @@ export function startPreload(pathname) {
   state.ready = firstDone.then(() => Promise.all(
     home.map((src) => loadImage(src, !heavy.has(src)).then(count('homeDone')(src))),
   ));
+  // כל השאר מתחיל לרדת ברקע ברגע ש ready מתקיים (ראו startBackground), בלי לחכות לסוף מסך הטעינה
+  startBackground(pathname);
   return state;
 }
 

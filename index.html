@@ -31,7 +31,8 @@
         try {
           if (sessionStorage.getItem('tehila-loader-seen') === '1') return;
         } catch (e) {}
-        var desktop = window.matchMedia('(min-width: 900px) and (min-aspect-ratio: 1001/1000)').matches;
+        // באנדרואיד תמיד קנבס העיצוב (כמו loaderConcept ב src/components/loader/concept.js)
+        var desktop = window.matchMedia('(min-width: 900px) and (min-aspect-ratio: 1001/1000)').matches || /Android/i.test(navigator.userAgent);
         var portrait = window.matchMedia('(orientation: portrait)').matches;
         document.documentElement.setAttribute('data-boot', desktop ? 'canvas' : 'wall');
         var tiles = [portrait ? 'tehila-m' : 'tehila-d', 'site2', 'site3', 'site4', 'resp', 'system', 'landing', 'app', 'app2', 'app3', 'app4', 'resp-m'];

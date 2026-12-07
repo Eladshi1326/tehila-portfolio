@@ -2,8 +2,9 @@
 // 1. מסך הטעינה מחכה רק למה שרואים במסך הראשון:
 //    התמונות של מסך הטעינה עצמו (הן נטענות ראשונות, לפני כל דבר אחר) ותמונת הפתיח,
 //    ואחריהם הלוגואים של הפרויקטים והתמונה של "קצת עליי".
+//    וגם למסך הראשון של כל מכשיר בכל הדגמה, כדי שכל פרויקט שלוחצים עליו ייפתח מיד, בלי פס המתנה.
 //    אם נכנסו ישר לעמוד פרויקט, גם שלושת המסכים הראשונים של כל מכשיר בהדגמה שלו.
-// 2. כל שאר המסכים נטענים ברקע אחרי מסך הטעינה (ראו preloader.js):
+// 2. כל שאר המסכים נטענים ברקע מיד אחרי זה, גם בזמן שמסך הטעינה עוד רץ (ראו preloader.js):
 //    פרויקט שלם אחרי פרויקט שלם, מהפרויקט העליון בדף הבית ועד התחתון,
 //    ובתוך כל פרויקט לפי הסדר שבו המסכים מופיעים בהדגמה.
 // כל תמונה מופיעה ברשימות פעם אחת בלבד.
@@ -81,7 +82,9 @@ export function buildPreloadList(pathname = '/') {
   const currentScreens = current
     ? showDevices(current).flatMap((list) => list.slice(0, PROJECT_SCREENS_AWAITED))
     : [];
-  const home = unique([...projects.map((p) => p.logo), ...collect(site), ...currentScreens]);
+  // המסך הראשון של כל מכשיר בכל הדגמה, לפי הסדר בדף הבית
+  const showStarts = projectsInHomeOrder().flatMap((p) => firstScreens(p));
+  const home = unique([...projects.map((p) => p.logo), ...collect(site), ...currentScreens, ...showStarts]);
 
   const ordered = projectsInHomeOrder();
   const background = [];
@@ -90,5 +93,5 @@ export function buildPreloadList(pathname = '/') {
   ordered.forEach((p) => add(p, [...showDevices(p).flat(), ...collect(p)]));
 
   // heavy: מסכים מתוך home שלא כדאי לפענח מראש (הם יכולים להיות ארוכים מאוד)
-  return { first, home, background, heavy: new Set(currentScreens) };
+  return { first, home, background, heavy: new Set([...currentScreens, ...showStarts]) };
 }

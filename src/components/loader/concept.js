@@ -5,11 +5,13 @@ import { HERO_IMAGE } from '../Hero.jsx';
 
 let chosen = null;
 
-// 'canvas': קנבס העיצוב (מחשב). 'wall': קיר המסכים (טלפון וטאבלט לאורך)
+// 'canvas': קנבס העיצוב (מחשב, וגם כל מכשיר אנדרואיד). 'wall': קיר המסכים (אייפון וטאבלט לאורך)
 export function loaderConcept() {
   if (!chosen) {
     const wide = typeof window !== 'undefined' && window.matchMedia && window.matchMedia(settings.desktopQuery).matches;
-    chosen = wide ? 'canvas' : 'wall';
+    // באנדרואיד קיר המסכים התלת ממדי כבד מדי לכרטיס הגרפי ומהבהב, אז שם תמיד מוצג קנבס העיצוב
+    const android = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+    chosen = wide || android ? 'canvas' : 'wall';
   }
   return chosen;
 }
