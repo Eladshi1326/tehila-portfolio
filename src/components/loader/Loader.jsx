@@ -20,6 +20,9 @@ export default function Loader({ onDone }) {
 
   useEffect(() => {
     const concept = loaderConcept();
+    // צבע הרקע של כל המסך בזמן מסך הטעינה (ראו styles/animations.css)
+    document.documentElement.style.setProperty('--loader-bg', concept === 'canvas' ? '#f1edf6' : '#120b1d');
+    document.documentElement.dataset.loader = '';
     const loading = createLoading(window.location.pathname);
     let finished = false;
     const hooks = {
@@ -33,6 +36,8 @@ export default function Loader({ onDone }) {
         if (finished) return;
         finished = true;
         startBackground();
+        // הדף האמיתי חוזר להיות גלוי עוד לפני שמסך הטעינה יורד, כך שאין אף פריים ריק ביניהם
+        delete document.documentElement.dataset.loader;
         onDone();
       },
     };
@@ -51,6 +56,8 @@ export default function Loader({ onDone }) {
     });
     return () => {
       alive = false;
+      document.documentElement.style.removeProperty('--loader-bg');
+      delete document.documentElement.dataset.loader;
       delete document.documentElement.dataset.boot;
       scene.destroy();
     };

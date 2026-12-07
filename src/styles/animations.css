@@ -114,3 +114,17 @@ html[data-loading] #a11y-widget-host {
 html:not([data-loading]) #a11y-widget-root {
   animation: float-in-right 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards;
 }
+
+/* בזמן מסך הטעינה: האתר שמאחוריו לא מוצג, וכל המסך (גם הפס שנוסף למטה כששורת הכתובת בטלפון נעלמת)
+   בצבע הרקע של מסך הטעינה. הסימון data-loader והצבע נקבעים ב Loader.jsx לפי מסך הטעינה שנבחר */
+html[data-loader] {
+  background: var(--loader-bg, #f1edf6);
+}
+
+html[data-loader] body {
+  background: transparent;
+}
+
+html[data-loader] #root > :not([role='status']) {
+  visibility: hidden;
+}

@@ -22,9 +22,15 @@
   height: calc(100% + var(--hero-extra));
   overflow: hidden;
   background: var(--color-hero);
-  -webkit-mask-image: var(--hero-photo-mask);
-  mask-image: var(--hero-photo-mask);
   pointer-events: none;
+}
+
+/* הדעיכה לקרם באזור הנוסף, מעל התמונה וההצללה */
+.media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--hero-photo-cover);
 }
 
 /* התמונה ממלאת את כל השכבה. מאיפה היא נחתכת לרוחב נקבע ב styles/tokens.css (--hero-photo-x),
