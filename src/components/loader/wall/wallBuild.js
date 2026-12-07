@@ -69,7 +69,7 @@ export function buildWall(w, vw, vh) {
     for (let c = -1; c < copies; c++) {
       items.forEach((it) => {
         const card = document.createElement('div');
-        card.className = `${s.card} ${isD ? s.d : s.p}`;
+        card.className = `${s.card} ${isD ? s.d : s.p}${w.readyNames?.has(it.n) ? ` ${s.ready}` : ''}`;
         const top = c * period + it.y;
         card.style.top = `${top}px`;
         card.style.width = `${cw}px`;
@@ -80,7 +80,7 @@ export function buildWall(w, vw, vh) {
         img.decoding = 'async';
         card.appendChild(img);
         track.appendChild(card);
-        cards.push({ el: card, top, h: it.h, own: it.n === own });
+        cards.push({ el: card, top, h: it.h, own: it.n === own, n: it.n });
       });
     }
     col.appendChild(track);
@@ -88,7 +88,13 @@ export function buildWall(w, vw, vh) {
     // העמודה שלה תמיד נעה לכיוון הצופה, כך שהמסך שהיא נעצרת עליו מגיע מתוך הערפל הרחוק
     const dir = (i - tIndex) % 2 ? -1 : 1;
     const speed = isT ? 360 : 230 + rnd() * 340;
-    const off0 = rnd() * period;
+    let off0 = rnd() * period;
+    if (isT) {
+      // בהתחלה המצלמה קרובה ובמרכז, על מסך של פרויקט (לא על האתר של תהילה, שנשמר לסוף)
+      const first = isD ? WALL.startLandscape : WALL.startPortrait;
+      const mine = items.find((it) => it.n === first) || items.find((it) => it.n !== own);
+      off0 = (((period + COVER - mine.y - mine.h / 2) % period) + period) % period;
+    }
     const c = { intro: 1, col, track, period, dir, speed, off0, isT, dist: Math.abs(i - tIndex), items, w: cw, x, cards };
     if (isT) {
       c.cardH = ownH;

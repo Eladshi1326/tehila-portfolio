@@ -4,10 +4,15 @@
 // עד שהאתר שלה ממלא את כל המסך. בתוך המסך שלה מופיע עותק של הדף האמיתי, ולכן אין קפיצה בסוף.
 import { loader as settings } from '../../../data/animations.js';
 import { owner } from '../../../data/site.js';
+import { WALL } from '../concept.js';
 import { buildWall } from './wallBuild.js';
 import { computeFin, unplant } from './wallMotion.js';
 import { render, pLoop } from './wallRender.js';
 import s from './InfiniteWall.module.css';
+
+// ההתרחקות בהתחלה: כמה מהר היא רודפת אחרי הטעינה, והכי מהר שהיא יכולה לזוז (חלק מהדרך בשנייה)
+const ZOOM_EASE = 1.4;
+const ZOOM_MAX = 0.55;
 
 const template = () => `
 <div class="${s.stage}" data-k="stage">
@@ -36,6 +41,8 @@ export function createInfiniteWall(root, hooks) {
   host.className = s.root;
   host.innerHTML = template();
   root.appendChild(host);
+  // באנדרואיד בלי הטשטוש הכבד בקצוות (ראו InfiniteWall.module.css)
+  if (/Android/i.test(navigator.userAgent)) host.classList.add(s.android);
   const el = {};
   host.querySelectorAll('[data-k]').forEach((n) => {
     el[n.dataset.k] = n;
@@ -58,6 +65,33 @@ export function createInfiniteWall(root, hooks) {
     finishCount: settings.wall.finishCount / 1000,
     lastLoop: 0,
     pR: 0,
+    // ההתרחקות בהתחלה: 0 מקרוב על המסך של תהילה, 1 במרחק הרגיל. closeScale: כמה קרוב מתחילים
+    zoom: 0,
+    closeScale: 2.6,
+    // זמן התנועה של הקיר (ראו wallMotion.js), והזמן הזה ברגע שהאתר מוכן
+    tau: 0,
+    tauR: 0,
+    // התמונות שכבר מוכנות להצגה (לפי השם שלהן בקיר)
+    readyNames: new Set(),
+  };
+
+  // כל תמונה בקיר: נטענת ומפוענחת מראש פעם אחת. כשהיא מוכנה, כל המסכים שלה בקיר מופיעים בפייד
+  const names = [...new Set([WALL.ownPortrait, WALL.ownLandscape, ...WALL.desk, ...WALL.phone])];
+  const markReady = (n) => {
+    if (w.readyNames.has(n)) return;
+    w.readyNames.add(n);
+    for (const c of w.cols || []) for (const k of c.cards) if (k.n === n) k.el.classList.add(s.ready);
+  };
+  names.forEach((n) => {
+    const img = new Image();
+    img.src = WALL.src(n);
+    const done = () => markReady(n);
+    (img.decode ? img.decode() : new Promise((resolve) => { img.onload = resolve; img.onerror = resolve; })).then(done, done);
+  });
+  // כמה מהתמונות מוכנות (מתוך אלה שיש בקיר), זה היעד של ההתרחקות
+  const readyShare = () => {
+    const used = names.filter((n) => n !== (w.portrait ? WALL.ownLandscape : WALL.ownPortrait));
+    return used.filter((n) => w.readyNames.has(n)).length / used.length;
   };
   // המספר: לפי הטעינה האמיתית ולא יותר מ 92, עד שהאתר מוכן
   w.loopP = (t) => {
@@ -82,10 +116,22 @@ export function createInfiniteWall(root, hooks) {
   let ended = false;
   const frame = (time) => {
     const t = (time - t0) / 1000;
+    const dt = Math.min(0.1, Math.max(0, t - now));
     now = t;
-    if (w.readyAt === null && t >= READY_T && !hooks.held()) {
+    if (w.readyAt === null) {
+      // מתרחקים בהדרגה לכיוון החלק של התמונות שכבר מוכנות (אחרי הזמן המקסימלי: עד הסוף בכל מקרה),
+      // בקצב רך ולא יותר מהר מ ZOOM_MAX בשנייה, והקיר מאיץ יחד עם ההתרחקות
+      const goal = performance.now() > settings.maxWait ? 1 : readyShare();
+      const step = (goal - w.zoom) * (1 - Math.exp(-dt * ZOOM_EASE));
+      w.zoom = Math.min(1, w.zoom + Math.min(step, ZOOM_MAX * dt));
+      w.tau += dt * (0.15 + 0.85 * w.zoom);
+    }
+    // נכנסים לאתר רק אחרי שהמצלמה סיימה להתרחק
+    if (w.readyAt === null && t >= READY_T && !hooks.held() && w.zoom > 0.985) {
+      w.zoom = 1;
       render(w, t);
       w.pR = w.lastLoop;
+      w.tauR = w.tau;
       w.readyAt = t;
       computeFin(w);
       hooks.onFinale();
@@ -115,6 +161,9 @@ export function createInfiniteWall(root, hooks) {
     clearTimeout(resizeT);
     resizeT = setTimeout(() => {
       if (ended) return;
+      // רק הגובה השתנה (למשל שורת הכתובת בטלפון נעלמת או מופיעה): לא בונים את הקיר מחדש, אחרת הוא קופץ.
+      // בונים מחדש רק כשהרוחב משתנה, למשל כשמסובבים את הטלפון
+      if (Math.abs(root.clientWidth - w.vw) < 2) return;
       const had = Boolean(w.shot);
       dropShot();
       buildWall(w, ...size());

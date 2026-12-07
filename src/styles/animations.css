@@ -79,7 +79,12 @@ html[data-loading] #a11y-widget-host {
 
 /* כשהפוטר נכנס למסך, הכפתורים הצפים עולים מעליו (ראו hooks/useLiftFloats.js).
    translate ולא transform, כדי לא להתנגש בתנועת הלחיצה של הכפתור */
-[data-float],
-#a11y-widget-root {
+[data-float] {
   translate: 0 calc(-1 * var(--float-lift, 0px));
+}
+
+/* כפתור הנגישות עולה דרך margin ולא דרך translate: הזזה כזו הופכת אותו למסגרת של כל מה שבתוכו,
+   ואז העיגול עם האיקס (גוררים לשם כדי להסתיר את הכפתור) והחלון שלו לא מוצגים במקום הנכון במסך */
+#a11y-widget-root {
+  margin-bottom: var(--float-lift, 0px);
 }

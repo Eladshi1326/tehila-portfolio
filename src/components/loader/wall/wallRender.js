@@ -5,7 +5,6 @@ import { trackY } from './wallMotion.js';
 import s from './InfiniteWall.module.css';
 
 const easeCam = bezier(0.65, 0, 0.35, 1);
-const easeIn = bezier(0.16, 1, 0.3, 1);
 const easeDive = bezier(0.76, 0, 0.2, 1);
 const easeUi = bezier(0.22, 1, 0.36, 1);
 
@@ -16,27 +15,30 @@ export function render(w, t) {
   const { cols, target, vw, vh, portrait, el } = w;
   const f = w.readyAt === null ? -1 : t - w.readyAt;
 
-  // ---- העמודות: נכנסות מהאמצע החוצה, ואז גוללות בלי סוף
-  for (const c of cols) c.intro = easeIn(segTo(t, 0.08 + c.dist * 0.055, 1.25 + c.dist * 0.055));
+  // ---- העמודות גוללות בלי סוף (כל מסך מופיע כשהתמונה שלו מוכנה, ראו infiniteWall.js)
+  for (const c of cols) c.intro = 1;
   for (const c of cols) c.track.style.transform = `translate3d(0,${trackY(w, c, t).toFixed(2)}px,0)`;
 
   // ---- המצלמה: נטויה ונעה בזמן הטעינה, ישרה וצוללת כשהאתר מוכן
   const flat = f < 0 ? 0 : easeCam(segTo(f, 0, w.D_FIN));
   const dive = f < 0 ? 0 : easeDive(segTo(f, w.DIVE_A, w.DIVE_B));
-  const tilt = 1 - flat;
+  // ההתרחקות בהתחלה: מקרוב על המסך של תהילה (0) עד המרחק הרגיל (1), לפי כמה מהתמונות כבר מוכנות.
+  // מקרוב הקיר כמעט ישר ובמרכז, וככל שמתרחקים הוא נוטה ונע כרגיל
+  const zoom = easeCam(clamp(w.zoom ?? 1));
+  const tilt = (1 - flat) * lerp(0.3, 1, zoom);
+  const sway = (1 - flat) * zoom;
   const sw1 = Math.sin(t * 0.42);
   const sw2 = Math.sin(t * 0.29 + 1.1);
-  const intro = easeIn(segTo(t, 0, 2.3));
-  const z = lerp(-1500, 0, intro);
-  const ax = (54 + 2.2 * sw2) * tilt;
-  const az = ((portrait ? -16 : -21) + 1.6 * sw1) * tilt;
-  const ay = ((portrait ? 6 : 9) + 1.4 * sw2) * tilt;
-  const panX = ((portrait ? 90 : 240) + 30 * sw1) * tilt;
-  const panY = (-320 + 26 * sw2) * tilt;
+  const z = 0;
+  const ax = 54 * tilt + 2.2 * sw2 * sway;
+  const az = (portrait ? -16 : -21) * tilt + 1.6 * sw1 * sway;
+  const ay = (portrait ? 6 : 9) * tilt + 1.4 * sw2 * sway;
+  const panX = ((portrait ? 90 : 240) + 30 * sw1) * (1 - flat) * zoom;
+  const panY = (-320 + 26 * sw2) * (1 - flat) * zoom;
   const cw = target.w;
   const ch = target.cardH;
   const sEnd = Math.max(vw / cw, vh / ch);
-  const s0 = w.baseScale * lerp(0.92, 1, flat);
+  const s0 = w.baseScale * lerp(0.92, 1, flat) * lerp(w.closeScale ?? 1, 1, zoom);
   const sc = Math.exp(lerp(Math.log(s0), Math.log(sEnd), dive));
   // נוחתים כשהחלק העליון של הדף שלה בחלק העליון של המסך
   const fy = lerp(0, -ch / 2 + vh / (2 * sEnd), dive);

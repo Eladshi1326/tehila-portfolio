@@ -14,17 +14,21 @@ const gDec = (u) => (1 - Math.pow(1 - u, 3)) / 3;
 // הגלילה אל המסך שלה: ממהירות השיוט עד עצירה, בדיוק D פיקסלים בזמן T
 const hLand = (u, v0, T, D) => v0 * T * (u * u * u - 2 * u * u + u) + D * (3 * u * u - 2 * u * u * u);
 
+// זמן התנועה של הקיר: בהתחלה, כשהמצלמה קרובה, הקיר זז לאט, ומאיץ עד הקצב הרגיל ככל שהיא מתרחקת
+// (w.tau נצבר בכל פריים, ראו infiniteWall.js). מהרגע שהאתר מוכן הוא רץ כרגיל
+const motion = (w, t) => (w.readyAt === null || t <= w.readyAt ? w.tau : w.tauR + (t - w.readyAt));
+
 export function colOff(w, c, t) {
   let off;
-  if (w.readyAt === null || t <= w.readyAt || (c.isT && !w.fin)) off = c.off0 + c.dir * c.speed * t;
+  if (w.readyAt === null || t <= w.readyAt || (c.isT && !w.fin)) off = c.off0 + c.dir * c.speed * motion(w, t);
   else if (c.isT) {
     const u = clamp((t - w.readyAt) / w.fin.T);
-    off = c.off0 + c.dir * c.speed * w.readyAt + c.dir * hLand(u, c.speed, w.fin.T, w.fin.D);
+    off = c.off0 + c.dir * c.speed * w.tauR + c.dir * hLand(u, c.speed, w.fin.T, w.fin.D);
   } else {
     const u = clamp((t - w.readyAt) / w.D_FIN);
-    off = c.off0 + c.dir * c.speed * w.readyAt + c.dir * c.speed * w.D_FIN * gDec(u);
+    off = c.off0 + c.dir * c.speed * w.tauR + c.dir * c.speed * w.D_FIN * gDec(u);
   }
-  return off - c.dir * 520 * (1 - c.intro);
+  return off;
 }
 
 export function trackY(w, c, t) {

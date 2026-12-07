@@ -23,6 +23,9 @@ export const WALL = {
   // האתר של תהילה: בטלפון לאורך המסך של הטלפון, אחרת המסך של המחשב
   ownPortrait: 'tehila-m',
   ownLandscape: 'tehila-d',
+  // המסך שהמצלמה מתחילה עליו מקרוב (מסך של פרויקט, ולא האתר של תהילה)
+  startPortrait: 'app',
+  startLandscape: 'site2',
   src: tile,
 };
 
@@ -33,6 +36,6 @@ export const isPortrait = () => window.matchMedia('(orientation: portrait)').mat
 export function loaderImages() {
   if (typeof window === 'undefined') return [];
   if (loaderConcept() === 'canvas') return [HERO_IMAGE];
-  const own = isPortrait() ? WALL.ownPortrait : WALL.ownLandscape;
-  return [own, ...WALL.desk, ...WALL.phone].map(tile);
+  // קיר המסכים מתחיל מקרוב על מסך אחד, אז מספיק לחכות לו. שאר המסכים מופיעים בזמן שהמצלמה מתרחקת
+  return [tile(isPortrait() ? WALL.startPortrait : WALL.startLandscape)];
 }
