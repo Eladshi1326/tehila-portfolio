@@ -2,9 +2,8 @@
 .show {
   position: relative;
   /* הרצועה התחתונה של הבמה שמורה לחץ ולפס: אף מכשיר או כרטיס לא נכנס אליה */
-  --show-foot: 76px;
-  --skip-bottom: 28px;
-  --bar-bottom: 14px;
+  --show-foot: 64px;
+  --skip-bottom: 18px;
 }
 
 /* הבמה נשארת במקום מתחת לתפריט בזמן שגוללים */
@@ -262,33 +261,59 @@
   }
 }
 
-/* הפס הקטן למטה שמראה כמה מההדגמה עברנו */
+/* פס ההתקדמות של ההדגמה: עומד בצד שמאל ומתמלא מלמעלה למטה, באותו סגנון של פס הטעינה */
 .bar {
   position: absolute;
   z-index: 20;
-  bottom: var(--bar-bottom);
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(320px, 60vw);
-  height: 4px;
-  border-radius: 4px;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: min(56%, 440px);
+  border-radius: 99px;
+  /* הצבעים מתחלפים לבמה הכהה של הטלפון (ראו phoneStage ב animations.js) */
+  border: 1.5px solid var(--bar-line, var(--color-line));
+  background: var(--bar-track, #fff);
   overflow: hidden;
-  background: rgba(127, 127, 127, 0.25);
 }
 
 .bar i {
+  position: absolute;
+  inset: 0;
   display: block;
-  height: 100%;
   background: var(--show-progress);
-  transform: scaleX(0);
-  transform-origin: 100% 50%;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+}
+
+/* המספר רוכב על קצה המילוי, מימין לפס */
+.barNum {
+  position: absolute;
+  z-index: 20;
+  left: 40px;
+  top: calc(50% - min(28%, 220px) + var(--p, 0) * min(56%, 440px));
+  transform: translateY(-50%);
+  font-size: 14px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 @media (max-width: 760px) {
   .show {
-    --show-foot: 68px;
-    --skip-bottom: 24px;
-    --bar-bottom: 12px;
+    --show-foot: 58px;
+    --skip-bottom: 14px;
+  }
+
+  /* בטלפון: פס צר יותר צמוד לקצה, בלי מספר */
+  .bar {
+    left: 6px;
+    width: 6px;
+    border-width: 1px;
+  }
+
+  .barNum {
+    display: none;
   }
 
   .cap {

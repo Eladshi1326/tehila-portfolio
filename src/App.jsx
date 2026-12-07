@@ -1,7 +1,7 @@
 // המבנה הכללי של האתר: תפריט למעלה, העמוד באמצע ופוטר למטה.
 // בכניסה הראשונה בכל ביקור מוצג מסך הטעינה, ומעל הכל יושבת שכבת המעבר בין ריבוע לעמוד פרויקט.
 import { useCallback, useState } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import Loader from './components/loader/Loader.jsx';
@@ -14,6 +14,7 @@ import LegalPage from './pages/legal/LegalPage.jsx';
 import useScrollOnNavigate from './hooks/useScrollOnNavigate.js';
 import useRouteHold from './hooks/useRouteHold.js';
 import { shouldShowLoader, markLoaderSeen, releaseIntroTexts } from './animation/introState.js';
+import { focusMain } from './animation/focus.js';
 
 export default function App() {
   // בחזרה מעמוד פרויקט לדף הבית, עמוד הפרויקט נשאר מוצג עד שהמעבר מכסה אותו
@@ -21,17 +22,17 @@ export default function App() {
   // בכל מעבר עמוד: גלילה לראש העמוד, או לסקשן שמופיע בכתובת
   useScrollOnNavigate();
 
-  const { pathname } = useLocation();
   const [loading, setLoading] = useState(shouldShowLoader);
-  // הצלילה של מסך הטעינה נוחתת על הפתיח רק בדף הבית
-  const [landsOnHero] = useState(() => pathname === '/');
 
-  // סוף מסך הטעינה: אפשר לגלול, וכל הטקסטים מופיעים ביחד
+  // סוף מסך הטעינה: הדף האמיתי כבר מוצג בדיוק כמו התמונה האחרונה של מסך הטעינה.
+  // אפשר לגלול, הטקסטים של הפתיח מופיעים (אם עוד לא), והפוקוס של המקלדת עובר לתוכן הראשי
   const loaderDone = useCallback(() => {
     markLoaderSeen();
     setLoading(false);
     delete document.documentElement.dataset.loading;
-    requestAnimationFrame(() => requestAnimationFrame(releaseIntroTexts));
+    delete document.documentElement.dataset.boot;
+    releaseIntroTexts();
+    requestAnimationFrame(() => focusMain());
   }, []);
 
   return (
@@ -52,7 +53,7 @@ export default function App() {
       <PageTransition />
       {/* כפתור הוואטסאפ הצף מופיע אחרי מסך הטעינה */}
       {!loading && <WhatsAppFloat />}
-      {loading && <Loader landsOnHero={landsOnHero} onDone={loaderDone} />}
+      {loading && <Loader onDone={loaderDone} />}
     </>
   );
 }

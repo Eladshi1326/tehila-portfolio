@@ -13,6 +13,43 @@
   transform: scale(var(--boom-scale, 0.94));
 }
 
+/* הופעה בגלילה, בשני הכיוונים (ראו animation/reveal.js והגדרות ב data/animations.js).
+   רק שקיפות ותזוזה (transform), כך ששום דבר בדף לא זז ממקומו.
+   הסימון data-reveal נוסף רק מקוד האתר, אז בלי קוד, בהדפסה ולמי שביקש פחות תנועה הכל גלוי */
+[data-reveal] {
+  transition:
+    opacity var(--reveal-duration, 550ms) var(--reveal-ease, ease-out),
+    transform var(--reveal-duration, 550ms) var(--reveal-ease, ease-out);
+}
+
+/* מוסתר ומחכה מתחת למקום (נכנס מלמטה) */
+[data-reveal='out'] {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-distance, 24px), 0) scale(var(--reveal-scale, 0.98));
+}
+
+/* יצא מלמעלה: מחכה מעל המקום, ויורד אליו כשגוללים חזרה למעלה */
+[data-reveal='out'][data-reveal-from='above'] {
+  transform: translate3d(0, calc(-1 * var(--reveal-distance, 24px)), 0) scale(var(--reveal-scale, 0.98));
+}
+
+/* מהצד: מימין (האתר מימין לשמאל) */
+[data-reveal='out'][data-reveal-variant='side'] {
+  transform: translate3d(var(--reveal-side, 28px), 0, 0);
+}
+
+/* שינוי מצב מיידי, בלי מעבר */
+[data-reveal-instant] {
+  transition: none !important;
+}
+
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* בזמן מסך הטעינה אי אפשר לגלול */
 [data-loading='true'] {
   overflow: hidden;
@@ -33,9 +70,10 @@
   }
 }
 
-/* בזמן המעבר בין ריבוע לעמוד פרויקט: כפתור הוואטסאפ וכפתור הנגישות מוסתרים */
+/* בזמן המעבר בין ריבוע לעמוד פרויקט ובזמן מסך הטעינה: כפתור הוואטסאפ וכפתור הנגישות מוסתרים */
 html[data-transition] [data-float],
-html[data-transition] #a11y-widget-host {
+html[data-transition] #a11y-widget-host,
+html[data-loading] #a11y-widget-host {
   visibility: hidden;
 }
 

@@ -1,14 +1,16 @@
-// קצת עליי: הטקסט והכלים בכרטיס, ולידו התמונה של תהילה
+// קצת עליי: הטקסט והכלים בכרטיס, ולידו התמונה של תהילה.
+// הכותרת, הכרטיס והתמונה מופיעים כשהם נכנסים למסך, בכל גלילה (ראו FadeIn).
 import { about, owner } from '../data/site.js';
+import FadeIn from './FadeIn.jsx';
 import styles from './About.module.css';
 
 export default function About() {
   return (
     <section className={styles.section} id="about">
       <div className="container">
-        <h2 className="section-title">קצת עליי</h2>
+        <FadeIn as="h2" className="section-title">קצת עליי</FadeIn>
         <div className={styles.layout}>
-          <div className={styles.card}>
+          <FadeIn className={styles.card} group="about">
             {about.paragraphs.map((text) => (
               <p key={text} className={styles.paragraph}>{text}</p>
             ))}
@@ -18,10 +20,10 @@ export default function About() {
                 <li key={tool}>{tool}</li>
               ))}
             </ul>
-          </div>
-          <div className={styles.photo}>
+          </FadeIn>
+          <FadeIn className={styles.photo} group="about">
             <img src={about.photo} alt={owner.name} />
-          </div>
+          </FadeIn>
         </div>
       </div>
     </section>

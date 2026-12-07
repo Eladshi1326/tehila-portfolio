@@ -39,7 +39,7 @@ const ICONS = {
       <rect x="8.5" y="14.5" width="11" height="7" rx="2" fill={ACCENT} stroke="none" />
       <line x1="23.5" y1="16" x2="28.5" y2="16" />
       <line x1="23.5" y1="20.5" x2="27" y2="20.5" />
-      <rect x="30" y="18" width="15" height="25" rx="4" fill="var(--color-bg, #faf8fc)" />
+      <rect x="30" y="18" width="15" height="25" rx="4" fill="var(--color-bg, #f7f0e3)" />
       <rect x="34" y="23" width="7" height="6" rx="1.8" fill={ACCENT} stroke="none" />
       <line x1="34.5" y1="33.5" x2="40.5" y2="33.5" />
       <line x1="34.5" y1="37.5" x2="38.5" y2="37.5" />

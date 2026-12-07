@@ -10,7 +10,7 @@ import { animate } from 'motion/react';
 import { pageTransition as settings } from '../../data/animations.js';
 import { transitionStore } from '../../animation/transitionStore.js';
 import { prefersReducedMotion } from '../../animation/reducedMotion.js';
-import { markRevealed } from '../../animation/revealMemory.js';
+import { showNow } from '../../animation/reveal.js';
 import { jumpScroll } from '../../animation/jumpScroll.js';
 import { focusElement, focusSection } from '../../animation/focus.js';
 import { cloneInfo, lockPage, tileParts, unlockPage, whenLoaded } from '../../animation/cardMorph.js';
@@ -60,7 +60,7 @@ function scrollToTile(wrap, top) {
 export default function BackLayer({ project, released }) {
   const { pathname } = useLocation();
   const nodes = useRef({});
-  // המצב "עמוד" שנמדד בשלב 1, והריבוע האמיתי שמוסתר בשלב 2
+  // המדידה של הפתיח בשלב 1, והריבוע האמיתי שמוסתר בשלב 2
   const page = useRef(null);
   const shown = useRef(null);
   const info = useRef(null);
@@ -78,9 +78,9 @@ export default function BackLayer({ project, released }) {
     whenLoaded(n.measure.querySelector('img'), () => {
       if (cancelled) return;
       const intro = measureIntro(n);
-      page.current = { state: pageState(intro), base: intro.logo };
+      page.current = { intro, base: intro.logo };
       placeLogo(n, intro.logo);
-      applyState(n, page.current.state, intro.logo);
+      applyState(n, pageState(intro), intro.logo);
       n.root.style.opacity = '0';
       n.root.dataset.ready = '';
       fadeIn = animate(n.root, { opacity: [0, 1] }, { duration: settings.fadeOut / 1000, ease: 'linear' });
@@ -106,12 +106,8 @@ export default function BackLayer({ project, released }) {
       return undefined;
     }
     // הריבוע מופיע מיד, בלי לעלות
-    const logo = card.querySelector('img');
-    wrap.style.transition = 'none';
-    logo.style.transition = 'none';
-    wrap.dataset.in = 'true';
-    markRevealed(project.id);
-    shown.current = { wrap, card, logo };
+    showNow(wrap);
+    shown.current = { wrap, card };
     scrollToTile(wrap, document.querySelector('header')?.offsetHeight || 0);
 
     // מי שביקש פחות תנועה: רק חוזרים למקום של הריבוע, בלי אנימציה
@@ -126,9 +122,9 @@ export default function BackLayer({ project, released }) {
     info.current.style.opacity = '0';
     n.texts.appendChild(info.current);
 
-    const { state, base } = page.current;
+    const { intro, base } = page.current;
     const total = settings.backDuration / 1000;
-    const running = animateState(n, state, tileState(tile), base, { duration: total, ease: settings.ease });
+    const running = animateState(n, pageState(intro, tile), tileState(tile), base, { duration: total, ease: settings.ease });
     // השם, התיאור והחץ מופיעים בחלק האחרון של ההתכווצות
     running.push(animate(
       info.current,
@@ -157,11 +153,6 @@ export default function BackLayer({ project, released }) {
     const tile = shown.current;
     if (!tile) return;
     tile.card.style.visibility = '';
-    // את המעברים של הריבוע מחזירים רק אחרי שהוא כבר מוצג, כדי שלא יעלה שוב
-    requestAnimationFrame(() => {
-      tile.wrap.style.transition = '';
-      tile.logo.style.transition = '';
-    });
   }, []);
 
   return <MorphLayer project={project} nodes={nodes} measure={!released} />;

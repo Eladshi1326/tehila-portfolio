@@ -1,0 +1,275 @@
+/* קיר המסכים (מסך הטעינה בטלפון). הזמנים נמצאים ב src/data/animations.js */
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #120b1d;
+  font-family: 'Heebo Loader', system-ui, sans-serif;
+  font-size: 16px;
+  color: #efeaff;
+  -webkit-font-smoothing: antialiased;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 1500px;
+  perspective-origin: 50% 50%;
+  background: radial-gradient(120% 90% at 50% 55%, #24163a 0%, #170e26 55%, #0d0815 100%);
+}
+
+.cam {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.wall {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: flat;
+}
+
+.col {
+  position: absolute;
+  top: 0;
+  will-change: opacity;
+}
+
+.track {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.card {
+  position: absolute;
+  left: 0;
+  overflow: hidden;
+  background: #2a1d40;
+  box-shadow: 0 0 0 1px rgba(239, 234, 255, 0.07);
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.card img.plant {
+  will-change: opacity;
+}
+
+.d {
+  border-radius: 7px;
+}
+
+.p {
+  border-radius: 16px;
+}
+
+/* עומק: טשטוש בקצוות וערפל לכיוון הצד הרחוק */
+.dof {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dof i {
+  position: absolute;
+  right: 0;
+  left: 0;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.dof i:first-child {
+  top: 0;
+  height: 42%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.75) 43%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.75) 43%, transparent 100%);
+}
+
+.dof i:last-child {
+  bottom: 0;
+  height: 38%;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.6) 40%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.6) 40%, transparent 100%);
+}
+
+.fog {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(13, 8, 21, 0.92) 0%, rgba(13, 8, 21, 0.55) 22%, rgba(13, 8, 21, 0) 48%, rgba(13, 8, 21, 0) 70%, rgba(13, 8, 21, 0.55) 100%);
+}
+
+.vig {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(130% 100% at 50% 50%, rgba(10, 6, 16, 0) 50%, rgba(10, 6, 16, 0.7) 100%);
+}
+
+/* המסך של תהילה, אחרי שהקיר התיישר: שכבה רגילה שמצוירת מחדש בכל גודל, עם עותק של הדף האמיתי */
+.final {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  background: #2a1d40;
+}
+
+.final > img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 0;
+  display: block;
+}
+
+.final.done {
+  width: 100% !important;
+  height: 100% !important;
+  transform: none !important;
+  border-radius: 0 !important;
+}
+
+/* השם, הכיתוב והטעינה */
+.ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.top {
+  position: absolute;
+  top: 34px;
+  right: 44px;
+  left: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: #f6f3fb;
+  overflow: hidden;
+}
+
+.brand span,
+.meta span {
+  display: inline-block;
+}
+
+.meta {
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: rgba(239, 234, 255, 0.6);
+  direction: ltr;
+  overflow: hidden;
+}
+
+.bar {
+  position: absolute;
+  bottom: 58px;
+  right: 44px;
+  left: 44px;
+  height: 24px;
+}
+
+.rail {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: rgba(239, 234, 255, 0.16);
+  transform-origin: 100% 50%;
+}
+
+.fill {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 1px;
+  width: 100%;
+  background: #efeaff;
+  transform-origin: 100% 50%;
+  transform: scaleX(0);
+}
+
+.num {
+  position: absolute;
+  bottom: 9px;
+  right: 0;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #f6f3fb;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  white-space: nowrap;
+  transform: translateX(50%);
+}
+
+.num small {
+  font-size: 9px;
+  opacity: 0.6;
+  margin-left: 1px;
+}
+
+.lbl {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(239, 234, 255, 0.55);
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 700px) {
+  .top {
+    top: 24px;
+    right: 22px;
+    left: 22px;
+  }
+
+  .brand {
+    font-size: 14px;
+  }
+
+  .meta {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+
+  .bar {
+    bottom: 44px;
+    right: 22px;
+    left: 22px;
+  }
+}

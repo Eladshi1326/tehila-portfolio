@@ -7,7 +7,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { navLinks, owner } from '../data/site.js';
 import useActiveSection from '../hooks/useActiveSection.js';
 import { transitionStore } from '../animation/transitionStore.js';
-import { scrollBehavior } from '../animation/reducedMotion.js';
+import { scrollToSection } from '../animation/sectionScroll.js';
 import { focusMain, focusSection } from '../animation/focus.js';
 import Icon from './Icon.jsx';
 import styles from './Header.module.css';
@@ -39,17 +39,16 @@ export default function Header({ inert = false }) {
   const busy = () => Boolean(transitionStore.get().mode);
 
   // לחיצה על קישור: בדף הבית גוללים לסקשן (והפוקוס עובר אליו), בעמוד אחר עוברים לדף הבית ולסקשן
-  // (מעמוד פרויקט זה מפעיל את החזרה לריבוע, ראו useRouteHold)
-  const goTo = (event, target) => {
+    const goTo = (event, target) => {
     event.preventDefault();
     if (busy()) return;
     setMenuOpen(false);
     if (onHome) {
-      if (target === 'top') window.scrollTo({ top: 0, behavior: scrollBehavior() });
-      else document.getElementById(target)?.scrollIntoView({ behavior: scrollBehavior() });
+      scrollToSection(target);
       focusSection(target);
     } else {
-      navigate(target === 'top' ? '/' : `/#${target}`);
+      // מעמוד פרויקט עוברים ישר לסקשן בדף הבית (גם בית, עם #top), בלי לחזור קודם לריבוע של הפרויקט
+      navigate(`/#${target}`);
     }
   };
 

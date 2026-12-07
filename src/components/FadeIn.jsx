@@ -1,36 +1,27 @@
-// עוטף תוכן שמופיע בהדרגה (פייד אין) כשהוא נכנס למסך, פעם אחת בלבד.
-// delay: השהיה במילישניות, כדי שכמה חלקים יופיעו אחד אחרי השני.
+// עוטף תוכן שמופיע כשהוא נכנס למסך, ונעלם כשהוא יוצא ממנו, כך שבכל גלילה חוזרת הוא מופיע שוב
+// (מלמטה כשגוללים למטה, מלמעלה כשגוללים למעלה). ראו hooks/useReveal.js.
+// delay: השהיה במילישניות. variant: 'up' או 'side'. group: חלקים שמופיעים אחד אחרי השני.
+// twoWay={false}: מופיע רק בפעם הראשונה ונשאר.
 // מי שביקש פחות תנועה רואה את התוכן מיד.
-import { useEffect, useRef, useState } from 'react';
-import { prefersReducedMotion } from '../animation/reducedMotion.js';
-import styles from './FadeIn.module.css';
+import { useRef } from 'react';
+import useReveal from '../hooks/useReveal.js';
 
-export default function FadeIn({ as: Tag = 'div', delay = 0, className = '', children, ...rest }) {
+export default function FadeIn({
+  as: Tag = 'div',
+  delay = 0,
+  variant = 'up',
+  group = null,
+  gate = true,
+  twoWay = true,
+  className = '',
+  children,
+  ...rest
+}) {
   const ref = useRef(null);
-  const [shown, setShown] = useState(() => prefersReducedMotion());
-
-  useEffect(() => {
-    if (shown) return undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        setShown(true);
-      },
-      { rootMargin: '0px 0px -8% 0px' },
-    );
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [shown]);
+  useReveal(ref, { variant, delay, group, gate, once: !twoWay });
 
   return (
-    <Tag
-      ref={ref}
-      className={`${styles.fade} ${className}`}
-      data-in={shown ? 'true' : undefined}
-      style={{ transitionDelay: `${delay}ms` }}
-      {...rest}
-    >
+    <Tag ref={ref} className={className || undefined} {...rest}>
       {children}
     </Tag>
   );

@@ -4,14 +4,15 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { show as settings } from '../../data/animations.js';
 import { clamp, ease, lerp, seg as part } from '../../animation/math.js';
-import { mixColor, softOpacity, textColorsFor } from '../../animation/color.js';
+import { bandColor, mixColor, softOpacity, textColorsFor } from '../../animation/color.js';
 import { prefersReducedMotion } from '../../animation/reducedMotion.js';
-import { jumpScroll } from '../../animation/jumpScroll.js';
 import { focusElement } from '../../animation/focus.js';
 import { getShow } from './getShow.js';
-import { deviceGeometry, finaleLayout } from './geometry.js';
+import { deviceGeometry, finaleLayout, pairLayout } from './geometry.js';
 import { PRESS, cursorSize, devOfSeg, isComputer, planPointer, pointerAt } from './pointer.js';
 import { buildTimeline, fitOf, locate } from './timeline.js';
+import { skipGlide } from './skipGlide.js';
+import { phoneStageColor } from './stageColor.js';
 import styles from './ProjectShow.module.css';
 
 // מסך קצר יושב למעלה, ומתחתיו ממשיך הצבע של השורה התחתונה שלו (ולא לבן)
@@ -33,6 +34,8 @@ function fillBelow(img) {
 
 // הכותרת שמופיעה כשכל המסכים נפתחים בסוף
 const FINALE_NAME = 'כל המסכים';
+// הכותרת בסוף של דף נחיתה, כשהמחשב והטלפון עומדים אחד ליד השני
+const PAIR_NAME = 'במחשב ובטלפון';
 
 export default function ProjectShow({ project }) {
   const data = useMemo(() => getShow(project), [project]);
@@ -52,12 +55,17 @@ function Stage({ project, data }) {
   const cursorRef = useRef(null);
   const ringRef = useRef(null);
   const barRef = useRef(null);
+  const barNumRef = useRef(null);
   const imgRefs = useRef({ a: [], b: [] });
   const cardRefs = useRef([]);
+  // דף נחיתה: הלפטופ שמופיע בסוף ליד הטלפון, והבסיס שלו
+  const pairRef = useRef(null);
+  const pairBaseRef = useRef(null);
   // כל המידות שנמדדו, כדי לא למדוד בכל פריים
   const L = useRef({});
 
-  const brand = project.logoBackground || '#13233F';
+  // הצבע שהרקע משתלט בו: צבע המותג. מותג בהיר מאוד נשאר בקרם, כמו הפתיח, בלי מעבר ללבן
+  const brand = bandColor(project.logoBackground || '#13233F', settings.stageStart);
   const last = data.b || data.a;
   const lastKey = data.b ? 'b' : 'a';
 
@@ -75,13 +83,22 @@ function Stage({ project, data }) {
     const stage = stageRef.current;
     const area = areaRef.current;
     const device = deviceRef.current;
+    // כשהמחשב הופך לטלפון הבמה מחשיכה לסגול עמוק (ראו stageColor.js). בכל מקרה אחר היא עוברת לצבע המותג
+    const toPhone = data.b?.mode === 'phone';
+    const endColor = toPhone ? phoneStageColor(brand) : brand;
     const startColors = textColorsFor(settings.stageStart);
-    const brandColors = textColorsFor(brand);
-    // כמה אפשר להחליש את שם הפרויקט מעל המכשיר ועדיין לקרוא אותו טוב (על הרקע של ההתחלה ועל צבע המותג)
+    const brandColors = textColorsFor(endColor);
+    // כמה אפשר להחליש את שם הפרויקט מעל המכשיר ועדיין לקרוא אותו טוב (על הרקע של ההתחלה ועל הצבע של הסוף)
     const capDim = {
       start: softOpacity(startColors.strong, settings.stageStart, 0.75),
-      brand: softOpacity(brandColors.strong, brand, 0.75),
+      brand: softOpacity(brandColors.strong, endColor, 0.75),
     };
+    // הצבעים של הפס על הבמה הבהירה ועל הבמה הכהה של הטלפון
+    const barFrom = { track: settings.barTrack, line: settings.barLine, fill: settings.progress };
+    const barTo = toPhone
+      ? { track: settings.phoneStage.barTrack, line: settings.phoneStage.barLine, fill: settings.phoneStage.progress }
+      : barFrom;
+    let lastBg = -1;
     let lastName = null;
     let lastBox = '';
     let raf = 0;
@@ -104,10 +121,22 @@ function Stage({ project, data }) {
 
       // הכרטיסים של הסוף: כל המסכים של המכשיר האחרון
       const lastGeom = geomB || geomA;
-      const finale = data.finale ? finaleLayout(last.screens.length, lastGeom.w / lastGeom.h, W, H) : null;
+      const finale = data.finale ? finaleLayout(data.cards.length, lastGeom.w / lastGeom.h, W, H) : null;
       const panWeight = finale?.pan ? (finale.pan / vh) * settings.panPerScreen : 0;
 
       const timeline = buildTimeline(data, ratioOf, screens, panWeight);
+
+      // דף נחיתה: הגודל של הלפטופ שמופיע בסוף ליד הטלפון
+      const pair = data.pair ? pairLayout(W, H) : null;
+      if (pair && pairRef.current) {
+        const el = pairRef.current;
+        el.style.width = `${pair.laptop.w}px`;
+        el.style.height = `${pair.laptop.h}px`;
+        el.style.borderWidth = `${pair.laptop.border}px`;
+        el.style.borderRadius = `${pair.laptop.radius}px`;
+        pairBaseRef.current.style.width = `${pair.laptop.w * 1.14}px`;
+        pairBaseRef.current.style.height = `${Math.max(8, pair.laptop.w * 0.016)}px`;
+      }
       const idx = (type) => timeline.segs.findIndex((s) => s.type === type);
 
       // איך כל תמונה יושבת במסך שלה
@@ -179,9 +208,9 @@ function Stage({ project, data }) {
       section.dataset.clicks = JSON.stringify(clicks);
 
       L.current = {
-        vh, W, H, geomA, geomB, fits, timeline, finale, cursorOn,
+        vh, W, H, geomA, geomB, fits, timeline, finale, pair, cursorOn,
         headerH,
-        idx: { morph: idx('morph'), finale: idx('finale'), pan: idx('pan') },
+        idx: { morph: idx('morph'), finale: idx('finale'), pan: idx('pan'), pair: idx('pair') },
       };
       lastBox = '';
     };
@@ -198,14 +227,25 @@ function Stage({ project, data }) {
       const morphT = data.b ? ease(prog(S.idx.morph)) : 0;
       const finT = data.finale ? prog(S.idx.finale) : 0;
       const panT = ease(prog(S.idx.pan));
+      const pairT = S.pair ? prog(S.idx.pair) : 0;
+      const pe = ease(pairT);
       const fe = ease(finT);
 
-      // הרקע משתלט בצבע של המותג: עם המעבר לטלפון, או בהתחלה אם יש רק מכשיר אחד
+      // הרקע משתלט בצבע של הסוף: עם המעבר לטלפון (סגול כהה), או בהתחלה בצבע המותג אם יש רק מכשיר אחד.
+      // גוללים בחזרה: הכל חוזר באותה דרך
       const bgT = data.b ? morphT : ease(clamp(pos / (settings.lead * (settings.length ?? 1) * 2)));
-      stage.style.background = mixColor(settings.stageStart, brand, bgT);
-      const colors = bgT > 0.5 ? brandColors : startColors;
-      stage.style.color = colors.strong;
-      stage.style.setProperty('--cap-dim', bgT > 0.5 ? capDim.brand : capDim.start);
+      const bgKey = Math.round(bgT * 1000);
+      if (bgKey !== lastBg) {
+        lastBg = bgKey;
+        stage.style.background = mixColor(settings.stageStart, endColor, bgT);
+        // הטקסט, המספר של הפס והחץ מתחלפים בהדרגה באמצע המעבר, כדי שיישארו קריאים
+        const textT = ease(part(bgT, settings.textSwap[0], settings.textSwap[1]));
+        stage.style.color = mixColor(startColors.strong, brandColors.strong, textT);
+        stage.style.setProperty('--cap-dim', bgT > 0.5 ? capDim.brand : capDim.start);
+        stage.style.setProperty('--bar-track', mixColor(barFrom.track, barTo.track, bgT));
+        stage.style.setProperty('--bar-line', mixColor(barFrom.line, barTo.line, bgT));
+        stage.style.setProperty('--show-progress', mixColor(barFrom.fill, barTo.fill, bgT));
+      }
 
       // המכשיר: לפטופ או מסך שהופך לטלפון
       const gA = S.geomA;
@@ -229,7 +269,16 @@ function Stage({ project, data }) {
       const sc = lerp(1, 0.86, fe);
       const devOp = 1 - ease(part(finT, 0.05, 0.5));
       device.style.opacity = devOp;
-      device.style.transform = `translate(-50%, -50%) translateY(${-g.lift}px) scale(${sc})`;
+      // דף נחיתה בסוף: הטלפון זז הצידה ומתכווץ למקום שלו ליד הלפטופ
+      let dx = 0;
+      let dy = -g.lift;
+      let dsc = sc;
+      if (S.pair) {
+        dx = lerp(0, S.pair.phone.x, pe);
+        dy = lerp(-g.lift, S.pair.phone.y, pe);
+        dsc = lerp(sc, S.pair.phone.h / g.h, pe);
+      }
+      device.style.transform = `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${dsc})`;
       const bottom = -g.lift + (g.h / 2) * sc;
       if (baseRef.current) {
         baseRef.current.style.opacity = devOp * (1 - clamp(morphT * 3));
@@ -270,13 +319,37 @@ function Stage({ project, data }) {
         name = screensOf(seg.dev)[trans < 0.5 ? seg.i : seg.i + 1].name;
       } else if (seg.type === 'morph') {
         const lastA = screensOf('a').length - 1;
-        put('a', lastA, { op: 1 - morphT, scroll: isLong('a', lastA) ? 1 : 0, z: 1 });
+        // הדף האחרון של המחשב נשאר בדיוק איפה שהגלילה שלו נעצרה (ראו ends ב timeline.js)
+        put('a', lastA, { op: 1 - morphT, scroll: isLong('a', lastA) ? T.ends.a ?? 1 : 0, z: 1 });
         put('b', 0, { op: morphT, z: 2 });
         name = morphT < 0.5 ? screensOf('a')[lastA].name : screensOf('b')[0].name;
       } else {
         const li = last.screens.length - 1;
-        put(lastKey, li, { scroll: isLong(lastKey, li) ? 1 : 0 });
-        name = data.finale && (seg.type !== 'finale' || finT > 0.3) ? FINALE_NAME : last.screens[li].name;
+        const endScroll = isLong(lastKey, li) ? T.ends[lastKey] ?? 1 : 0;
+        // דף נחיתה בסוף: הטלפון חוזר לראש הדף, כמו הלפטופ שמופיע לידו
+        const back = S.pair ? ease(part(pairT, 0, 0.6)) : 0;
+        put(lastKey, li, { scroll: lerp(endScroll, 0, back) });
+        // ובטלפון מופיע הדף הראשון (הראש של דף הנחיתה), כמו במחשב שלידו
+        const home = S.pair && li > 0 ? ease(part(pairT, 0.15, 0.55)) : 0;
+        if (home > 0) put(lastKey, 0, { op: home, z: 2 });
+        if (data.finale && (seg.type !== 'finale' || finT > 0.3)) name = FINALE_NAME;
+        else if (S.pair && pairT > 0.3) name = PAIR_NAME;
+        else name = last.screens[li].name;
+      }
+
+      // דף נחיתה בסוף: הלפטופ עולה ומופיע ליד הטלפון, עם הדף של המחשב מלמעלה
+      if (S.pair && pairRef.current) {
+        const t = ease(part(pairT, 0.15, 0.8));
+        const lp = S.pair.laptop;
+        const rise = (1 - t) * 40;
+        const lsc = lerp(0.92, 1, t);
+        const pairEl = pairRef.current;
+        pairEl.style.opacity = t;
+        pairEl.style.visibility = t > 0 ? 'visible' : 'hidden';
+        pairEl.style.transform = `translate(-50%, -50%) translate(${lp.x}px, ${lp.y + rise}px) scale(${lsc})`;
+        const pairBase = pairBaseRef.current;
+        pairBase.style.opacity = t;
+        pairBase.style.transform = `translate(calc(-50% + ${lp.x}px), ${lp.y + (lp.h / 2) * lsc + rise}px) scale(${lsc}, 1)`;
       }
 
       ['a', 'b'].forEach((key) => {
@@ -357,7 +430,14 @@ function Stage({ project, data }) {
         }
       }
 
-      if (barRef.current) barRef.current.style.transform = `scaleX(${pos / T.total})`;
+      if (barRef.current) {
+        const p = pos / T.total;
+        barRef.current.style.transform = `scaleY(${p})`;
+        if (barNumRef.current) {
+          barNumRef.current.style.setProperty('--p', p);
+          barNumRef.current.textContent = `${Math.round(p * 100)}%`;
+        }
+      }
     };
 
     const request = () => {
@@ -409,18 +489,16 @@ function Stage({ project, data }) {
     '--tap-border': settings.tapBorder,
     '--tap-ring': settings.ring,
     '--show-progress': settings.progress,
+    '--bar-track': settings.barTrack,
+    '--bar-line': settings.barLine,
   };
 
-  // קפיצה מיידית לסוף ההדגמה, אל החלק הבא בעמוד (בלי גלילה רכה שמריצה את כל ההדגמה מהר)
+  // דילוג לסוף ההדגמה: הבמה עולה ויוצאת כמו בגלילה, והחלק הבא בעמוד עולה מלמטה במקומה
+  // (בלי להריץ את ההדגמה מהר). ראו skipGlide.js
   const skipShow = () => {
     const section = sectionRef.current;
-    if (!section) return;
-    const header = document.querySelector('header');
-    const headerH = header ? header.getBoundingClientRect().height : 0;
-    const end = section.getBoundingClientRect().bottom + window.scrollY - headerH;
-    jumpScroll(Math.round(end));
     // גם הפוקוס של המקלדת ממשיך לחלק הבא בעמוד
-    focusElement(section.nextElementSibling);
+    skipGlide(section, stageRef.current, () => focusElement(section?.nextElementSibling));
   };
 
   const renderScreens = (key) =>
@@ -455,6 +533,18 @@ function Stage({ project, data }) {
             </div>
           )}
 
+          {/* דף נחיתה: הלפטופ שמופיע בסוף ליד הטלפון, עם הראש של הדף במחשב */}
+          {data.pair && (
+            <>
+              <div ref={pairBaseRef} className={styles.base} />
+              <div ref={pairRef} className={styles.device} style={{ opacity: 0, visibility: 'hidden' }}>
+                <div className={styles.screen}>
+                  <img src={data.a.screens[0].src} alt="" data-fit="cover" style={{ visibility: 'visible' }} loading="eager" decoding="async" />
+                </div>
+              </div>
+            </>
+          )}
+
           <div ref={deviceRef} className={styles.device}>
             <div className={styles.screen} data-show-screen="">
               {renderScreens('a')}
@@ -469,7 +559,7 @@ function Stage({ project, data }) {
           </div>
 
           {data.finale &&
-            last.screens.map((screen, i) => (
+            data.cards.map((screen, i) => (
               <div
                 key={`card-${screen.src}-${i}`}
                 ref={(el) => { cardRefs.current[i] = el; }}
@@ -495,6 +585,7 @@ function Stage({ project, data }) {
           </svg>
         </button>
 
+        <span ref={barNumRef} className={styles.barNum} aria-hidden="true">0%</span>
         <div className={styles.bar}>
           <i ref={barRef} />
         </div>

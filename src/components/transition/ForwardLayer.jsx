@@ -8,6 +8,7 @@ import { animate } from 'motion/react';
 import { pageTransition as settings } from '../../data/animations.js';
 import { transitionStore } from '../../animation/transitionStore.js';
 import { jumpScroll } from '../../animation/jumpScroll.js';
+import { showNow } from '../../animation/reveal.js';
 import { cloneInfo, lockPage, tileParts, unlockPage, whenLoaded } from '../../animation/cardMorph.js';
 import { animateState, applyState, pageState, placeLogo, tileState } from './morphStates.js';
 import { measureIntro } from './measureIntro.js';
@@ -36,10 +37,12 @@ export default function ForwardLayer({ project }) {
 
     const start = () => {
       if (cancelled) return;
+      // אם הריבוע עוד באמצע העלייה שלו, הוא קופץ למקום לפני שמודדים אותו
+      showNow(card.parentElement);
       const tile = tileParts(card);
       const intro = measureIntro(n);
       const from = tileState(tile);
-      const to = pageState(intro);
+      const to = pageState(intro, tile);
       placeLogo(n, intro.logo);
       applyState(n, from, intro.logo);
       info = cloneInfo(tile.info);

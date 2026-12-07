@@ -27,6 +27,13 @@
   font-weight: 800;
 }
 
+/* רווח בין הפסקאות של המטרה */
+.paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .boxText {
   margin: 0;
   font-size: 23px;
@@ -49,6 +56,194 @@
   gap: 14px;
   font-size: 22px;
   color: #2e2640;
+}
+
+/* רשימה ארוכה (8 שורות ומעלה): הכרטיסים אחד מעל השני, והרשימה בשני טורים לכל הרוחב.
+   הפסקאות של המטרה לא נמתחות לכל הרוחב, כדי שיהיה נוח לקרוא */
+.long {
+  grid-template-columns: 1fr;
+}
+
+.long .boxText {
+  max-width: 900px;
+}
+
+@media (min-width: 761px) {
+  .long .features {
+    display: block;
+    columns: 2;
+    column-gap: 48px;
+    /* המרווח מתחת לשורה האחרונה לא מוסיף לגובה הכרטיס */
+    margin-bottom: -16px;
+  }
+
+  .long .features li {
+    break-inside: avoid;
+    margin-bottom: 16px;
+  }
+}
+
+/* המטרה עם תמונה של מסך מהפרויקט.
+   ברירת המחדל: התמונה מתחת לטקסט, באמצע */
+.goal {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.shot {
+  align-self: center;
+  margin: 36px 0 0;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.shotImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* מסך של אתר: מסגרת של דפדפן עם פס עליון ושלוש נקודות */
+.desktop .shot {
+  width: 100%;
+  max-width: 640px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.desktop .shotImage {
+  aspect-ratio: 16 / 10;
+}
+
+.browserBar {
+  display: flex;
+  /* הנקודות בצד שמאל, כמו בדפדפן */
+  direction: ltr;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 14px;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.browserBar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e9a497;
+}
+
+.browserBar i:nth-child(2) {
+  background: #ecc982;
+}
+
+.browserBar i:nth-child(3) {
+  background: #a8cf96;
+}
+
+/* מסך של טלפון: מסגרת כהה ומעוגלת, רואים את החלק העליון של המסך */
+.phone .shot {
+  width: 290px;
+  border: 9px solid var(--color-ink);
+  border-radius: 46px;
+}
+
+.phone .shotImage {
+  aspect-ratio: 9 / 17;
+}
+
+/* עמדת הזמנה: מסגרת גבוהה עם פינות מעוגלות פחות */
+.kiosk .shot {
+  width: 300px;
+  border: 10px solid var(--color-ink);
+  border-radius: var(--radius-md);
+}
+
+.kiosk .shotImage {
+  aspect-ratio: 9 / 16;
+}
+
+/* מחשב, כשהכרטיס לכל הרוחב: הטקסט מימין והתמונה משמאל, באמצע הגובה.
+   כשהכרטיסים זה לצד זה (רשימה קצרה) אין תמונה, כדי ששני הכרטיסים יישארו מאוזנים */
+@media (min-width: 1025px) {
+  .boxes:not(.long) .shot {
+    display: none;
+  }
+
+  .long .goal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 45%);
+    align-items: center;
+    gap: 56px;
+  }
+
+  .long .goal .shot {
+    margin: 0;
+    justify-self: center;
+  }
+}
+
+/* טאבלט: טלפון ועמדה לצד הטקסט, מסך של אתר מתחת לטקסט */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .phone,
+  .kiosk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .phone .shot,
+  .kiosk .shot {
+    margin: 0;
+    width: 220px;
+  }
+
+  .phone .shot {
+    border-width: 7px;
+    border-radius: 36px;
+  }
+
+  .kiosk .shot {
+    border-width: 8px;
+  }
+}
+
+/* טלפון: התמונה מתחת לטקסט בגודל צנוע */
+@media (max-width: 760px) {
+  .shot {
+    margin-top: 24px;
+  }
+
+  .desktop .shot {
+    border-radius: var(--radius-sm);
+  }
+
+  .browserBar {
+    height: 22px;
+    gap: 5px;
+    padding: 0 10px;
+  }
+
+  .browserBar i {
+    width: 7px;
+    height: 7px;
+  }
+
+  .phone .shot {
+    width: 190px;
+    border-width: 6px;
+    border-radius: 30px;
+  }
+
+  .kiosk .shot {
+    width: 200px;
+    border-width: 7px;
+    border-radius: var(--radius-sm);
+  }
 }
 
 /* נקודה סגולה קטנה לפני כל שורה */

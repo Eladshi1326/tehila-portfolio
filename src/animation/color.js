@@ -36,6 +36,16 @@ export function isLight(hex) {
   return contrastWithDark > contrastWithWhite || l > projectIntro.lightLimit;
 }
 
+// מותג בהיר מאוד: על הקרם של האתר הוא נראה כמו בלוק לבן מקרי, אז במקומו משתמשים בקרם
+export function isPale(hex) {
+  return lightness(toRgb(hex)) > projectIntro.paleLimit;
+}
+
+// צבע הפס של הפתיח והצבע שההדגמה משתלטת בו: צבע המותג, או הקרם של האתר למותג בהיר מאוד
+export function bandColor(brand, cream) {
+  return isPale(brand) ? cream : brand;
+}
+
 // הניגודיות בין שני צבעים (1 עד 21). טקסט רגיל צריך לפחות 4.5
 export function contrast(c1, c2) {
   const [a, b] = [lightness(toRgb(c1)), lightness(toRgb(c2))].sort((x, y) => y - x);

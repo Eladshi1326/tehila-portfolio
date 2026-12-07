@@ -1,15 +1,34 @@
-/* הפתיח: ממלא את כל המסך מתחת לתפריט */
+/* הפתיח: ממלא את כל המסך מתחת לתפריט.
+   התמונה יוצאת ממנו למטה (ראו .media), ולכן אחריו יש רווח בגובה האזור הנוסף, והסקשן הבא מתחיל רק אחריו.
+   לרוחב שום דבר לא יוצא ממנו, כדי שלא תהיה גלילה הצידה */
 .hero {
   position: relative;
   height: var(--hero-height);
+  margin-bottom: var(--hero-extra);
   background: var(--color-hero);
-  overflow: hidden;
+  overflow-x: clip;
   /* על הרקע הכהה מסגרת הפוקוס בגוון בהיר יותר, כדי שתיראה */
   --color-focus: var(--color-underline);
 }
 
-/* התמונה ממלאת את כל הפתיח. המיקום (20% משמאל) זהה למסך הטעינה,
-   כדי שהצלילה בסוף הטעינה תנחת בדיוק על התמונה הזאת */
+/* התמונה וההצללה: מהחלק העליון של הפתיח ועד האזור הנוסף שמתחתיו.
+   מאחוריהן הסגול של הפתיח, כך שהפתיח עצמו נשאר סגול מלא.
+   המסכה משאירה הכל מלא עד סוף הפתיח, ובאזור הנוסף הכל (התמונה, ההצללה והסגול) נעלם לאט לקרם */
+.media {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(100% + var(--hero-extra));
+  overflow: hidden;
+  background: var(--color-hero);
+  -webkit-mask-image: var(--hero-photo-mask);
+  mask-image: var(--hero-photo-mask);
+  pointer-events: none;
+}
+
+/* התמונה ממלאת את כל השכבה. מאיפה היא נחתכת לרוחב נקבע ב styles/tokens.css (--hero-photo-x),
+   ומסך הטעינה מודד את אותו ערך מכאן, כדי שהצלילה בסוף הטעינה תנחת בדיוק על התמונה הזאת */
 .image {
   position: absolute;
   inset: 0;
@@ -17,7 +36,7 @@
   height: 100%;
   max-width: none;
   object-fit: cover;
-  object-position: 20% center;
+  object-position: var(--hero-photo-x) 50%;
   transform-origin: 30% 50%;
   will-change: transform;
 }
@@ -27,6 +46,11 @@
   position: absolute;
   inset: 0;
   background: var(--hero-fade);
+}
+
+/* אחרי האזור הנוסף רווח קטן עד הסקשן הראשון (במקום הרווח הרגיל בין סקשנים) */
+.hero + :global(section) {
+  padding-top: var(--hero-after-gap);
 }
 
 .inner {
@@ -107,13 +131,12 @@
 @media (max-width: 760px) {
   .inner {
     align-items: flex-end;
-    padding-bottom: 56px;
   }
 
   /* .hero .inner: חזק יותר מ .container, שמאפס את הריווח למטה.
-     מקום לכפתורי הוואטסאפ והנגישות הצפים, כדי שלא יסתירו את הכפתור */
+     הכפתור נגמר מעל כפתורי הוואטסאפ והנגישות הצפים, כדי שהם לא יסתירו אותו */
   .hero .inner {
-    padding-bottom: 92px;
+    padding-bottom: 88px;
   }
 
   .content {

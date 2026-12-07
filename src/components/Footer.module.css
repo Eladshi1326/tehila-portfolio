@@ -63,6 +63,63 @@
   text-underline-offset: 3px;
 }
 
+/* מחשב: קומפוזיציה אחת קטנה במרכז. למעלה השם והפרטים, קו דק, ומתחת הזכויות והקישורים.
+   רוחב הקו הוא רוחב השורה הארוכה, כך שהכל נראה כגוש אחד מאוזן (רשת של 8 פיקסלים) */
+@media (min-width: 761px) {
+  .footer .inner {
+    width: fit-content;
+    max-width: min(960px, 100%);
+    align-items: stretch;
+    text-align: center;
+    gap: 16px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .contacts {
+    justify-content: center;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .contacts > * + *,
+  .legal > * + *,
+  .links a + a {
+    border-right: 1px solid var(--color-line);
+    margin-right: 16px;
+    padding-right: 16px;
+  }
+
+  .legal {
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-line);
+    font-size: 14px;
+    line-height: 24px;
+    white-space: nowrap;
+  }
+
+  .links {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+
+  /* קישורים שקטים: הקו מתחת מופיע רק במעבר עכבר או בפוקוס */
+  .links a {
+    text-decoration: none;
+  }
+
+  .contacts a:hover,
+  .contacts a:focus-visible,
+  .links a:hover,
+  .links a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
 @media (max-width: 760px) {
   .footer .inner {
     align-items: center;

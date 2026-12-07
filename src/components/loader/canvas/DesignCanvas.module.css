@@ -1,0 +1,528 @@
+/* קנבס העיצוב (מסך הטעינה במחשב). הזמנים נמצאים ב src/data/animations.js */
+.root {
+  --purple: #6a4be0;
+  --purple-dark: #45309e;
+  --soft: #efeaff;
+  --plum: #24163a;
+  --ink: #1e1630;
+  --paper: #f1edf6;
+  --bg: #f7f0e3; /* הקרם של האתר (--color-bg) */
+  --line: #e3d8c4; /* הקו של האתר (--color-line) */
+  --hero-text: #dad0ee;
+  --underline: #9d86ff;
+  --guide: #f0457a;
+  --fig: #0d99ff;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper);
+  font-family: 'Heebo Loader', Arial, sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* הקנבס עם הנקודות */
+.canvas {
+  position: absolute;
+  inset: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(circle at 1px 1px, rgba(36, 22, 58, 0.16) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+
+/* העולם: הדף שנבנה, בפיקסלים של הדף האמיתי, מוקטן בזמן שמעצבים אותו */
+.world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.frame {
+  position: relative;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.fHeader {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+}
+
+.fLogo {
+  position: absolute;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.fNav {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  font-size: 18px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.fNav span {
+  position: relative;
+  top: -1px;
+}
+
+.fNav span:first-child {
+  font-weight: 700;
+}
+
+.mk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--purple);
+  transform-origin: 100% 50%;
+}
+
+.fBurger {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  display: none;
+  color: var(--purple);
+}
+
+.bq {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+.fBurger svg {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+}
+
+.fHero {
+  position: absolute;
+  right: 0;
+  left: 0;
+  bottom: 0;
+}
+
+.fPlum {
+  position: absolute;
+  inset: 0;
+  background: var(--plum);
+}
+
+.thumb {
+  object-fit: cover;
+  display: block;
+  max-width: none;
+  border-radius: 6px;
+}
+
+.fImg {
+  position: absolute;
+  object-fit: cover;
+  display: block;
+  max-width: none;
+}
+
+/* ההצללה הסגולה, אותה הצללה בדיוק כמו בפתיח האמיתי (styles/tokens.css).
+   הגובה שלה כמו התמונה באתר, שממשיכה מתחת לפתיח (נקבע ב canvasLayout.js) */
+.fFade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 100%;
+  background: var(--hero-fade);
+}
+
+.fTitle {
+  position: absolute;
+  margin: 0;
+  font-size: 112px;
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: #fff;
+}
+
+.fTitle span {
+  display: block;
+}
+
+.fUl {
+  position: absolute;
+  overflow: visible;
+  color: var(--underline);
+}
+
+.fLead {
+  position: absolute;
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: var(--hero-text);
+}
+
+.fBtn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.fBtnBg {
+  position: absolute;
+  background: var(--purple);
+}
+
+.fArr {
+  width: 22px;
+  height: 22px;
+  margin-inline-start: 14px;
+  flex: none;
+  overflow: visible;
+}
+
+/* העמוד האמיתי (עותק שלו) שהעיצוב הופך אליו בזמן ההתקרבות */
+.fShot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* השכבה של הכלים, בפיקסלים של המסך, כדי שכל קו יישאר חד */
+.ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ui * {
+  position: absolute;
+}
+
+.box {
+  border: 1px solid var(--fig);
+}
+
+.hd {
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  border: 1px solid var(--fig);
+  margin: -3px 0 0 -3px;
+}
+
+.caret {
+  width: 2px;
+  margin-left: -1px;
+  background: var(--fig);
+}
+
+.pill {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  color: #fff;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  background: var(--fig);
+}
+
+.g {
+  background: var(--guide);
+}
+
+.fname {
+  font-size: 11px;
+  font-weight: 500;
+  color: #7b7190;
+  white-space: nowrap;
+  line-height: 14px;
+}
+
+.cursor {
+  width: 22px;
+  height: 22px;
+  margin: -2px 0 0 -2px;
+}
+
+.tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--purple);
+  line-height: 20px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+/* סרגל הכלים בסגנון פיגמה: כלים, ואז הצבעים של הדף */
+.dock {
+  height: 44px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(36, 22, 58, 0.1), 0 8px 24px rgba(36, 22, 58, 0.1);
+  direction: ltr;
+}
+
+.dock * {
+  position: absolute;
+}
+
+.tl {
+  width: 32px;
+  height: 32px;
+  top: 6px;
+  border-radius: 8px;
+  color: #2a2238;
+  display: grid;
+  place-items: center;
+}
+
+.tl svg {
+  position: static;
+  width: 18px;
+  height: 18px;
+}
+
+.dv {
+  width: 1px;
+  height: 24px;
+  top: 10px;
+  background: var(--line);
+}
+
+.sw {
+  width: 22px;
+  height: 22px;
+  top: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(36, 22, 58, 0.14);
+}
+
+.sw b {
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--fig);
+  opacity: 0;
+}
+
+/* הפס העליון: הקו התחתון שלו הוא פס הטעינה */
+.bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 48px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+
+.track {
+  position: absolute;
+  right: 0;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.fill {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--purple);
+  width: 0;
+}
+
+.pct {
+  position: absolute;
+  top: 52px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--purple);
+  font-variant-numeric: tabular-nums;
+  transform: translateX(50%);
+  direction: ltr;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.ic {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--plum);
+  display: grid;
+  place-items: center;
+}
+
+.muted {
+  color: #8a819b;
+}
+
+.avs {
+  display: flex;
+  direction: ltr;
+}
+
+.av {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  margin-left: -6px;
+  transform-origin: 50% 50%;
+}
+
+.av:first-child {
+  margin-left: 0;
+}
+
+.more {
+  background: #ece7f3;
+  color: #6f6585;
+  font-size: 11px;
+}
+
+@media (max-width: 1400px) {
+  .fTitle {
+    font-size: 96px;
+  }
+
+  .fLead {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .fNav {
+    display: none;
+  }
+
+  .fBurger {
+    display: block;
+  }
+}
+
+/* אם החלון הוקטן מאוד בזמן הטעינה */
+@media (max-width: 760px) {
+  .fFade {
+    background: linear-gradient(0deg, var(--plum) 0%, var(--plum) 42%, rgba(36, 22, 58, 0.75) 62%, rgba(36, 22, 58, 0) 86%);
+  }
+
+  .fTitle {
+    font-size: 52px;
+  }
+
+  .fLead {
+    font-size: 17px;
+  }
+
+  .fLogo {
+    font-size: 21px;
+  }
+
+  .muted {
+    display: none;
+  }
+
+  .tag {
+    font-size: 11px;
+    line-height: 18px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 4px;
+  }
+
+  .av {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+    margin-left: -7px;
+  }
+
+  .dock {
+    height: 40px;
+    border-radius: 11px;
+  }
+
+  .tl {
+    width: 28px;
+    height: 28px;
+    top: 6px;
+    border-radius: 7px;
+  }
+
+  .tl svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .dv {
+    height: 22px;
+    top: 9px;
+  }
+
+  .sw {
+    width: 19px;
+    height: 19px;
+    top: 10.5px;
+  }
+}

@@ -84,20 +84,6 @@
   margin-top: 32px;
 }
 
-/* הטקסט, ההערה והכפתור לאתר החי מופיעים בפייד אין כשהעמוד נפתח */
-[data-pin] {
-  opacity: 0;
-  transform: translateY(18px) scale(0.97);
-  transition:
-    opacity var(--intro-text-duration, 500ms) ease-out,
-    transform var(--intro-text-move, 700ms) var(--intro-text-ease, ease-out);
-}
-
-.band[data-shown='true'] [data-pin] {
-  opacity: 1;
-  transform: none;
-}
-
 @media (max-width: 760px) {
   .band .inner {
     padding-top: 28px;

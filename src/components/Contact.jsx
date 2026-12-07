@@ -1,5 +1,7 @@
 // צור קשר: כרטיס רגוע עם טלפון, מייל ווואטסאפ. לחיצה מחייגת, פותחת מייל או פותחת שיחת וואטסאפ.
+// הכותרת, שורת הטקסט ושלושת הפריטים מופיעים כשהם נכנסים למסך, הפריטים אחד אחרי השני (ראו FadeIn).
 import { contact, owner, whatsappLink } from '../data/site.js';
+import FadeIn from './FadeIn.jsx';
 import Icon from './Icon.jsx';
 import WhatsAppIcon from './WhatsAppIcon.jsx';
 import styles from './Contact.module.css';
@@ -25,12 +27,12 @@ export default function Contact() {
   return (
     <section className={styles.section} id="contact">
       <div className="container">
-        <h2 className="section-title">צור קשר</h2>
+        <FadeIn as="h2" className="section-title">צור קשר</FadeIn>
         <div className={styles.card}>
-          <p className={styles.text}>{contact.text}</p>
+          <FadeIn as="p" className={styles.text}>{contact.text}</FadeIn>
           <ul className={styles.items}>
             {items.map((item) => (
-              <li key={item.icon}>
+              <FadeIn as="li" key={item.icon} group="contact">
                 <a
                   href={item.href}
                   className={styles.item}
@@ -50,7 +52,7 @@ export default function Contact() {
                     {item.external && <span className="visually-hidden">(נפתח בחלון חדש)</span>}
                   </span>
                 </a>
-              </li>
+              </FadeIn>
             ))}
           </ul>
         </div>

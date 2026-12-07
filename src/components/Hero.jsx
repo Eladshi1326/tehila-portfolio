@@ -1,13 +1,11 @@
 // הפתיח: תמונה גדולה של מחשב נייד, הכותרת, פסקה וכפתור לפרויקטים.
-// בגלילה התמונה מתקרבת לאט והטקסט עולה ונעלם.
+// בגלילה הפתיח לא זז: התמונה לא גדלה והטקסט לא נעלם.
+// הפתיח עצמו כולו סגול, והתמונה ממשיכה מתחת לתחתית שלו לאזור נוסף,
+// ושם היא נעלמת לאט לתוך הקרם של האתר, כך שאין שום קו בין הפתיח לסקשן הבא.
 // בסוף מסך הטעינה כל הטקסטים מופיעים ביחד (המחלקה boom).
-import { useRef } from 'react';
 import { hero } from '../data/site.js';
-import { heroScroll } from '../data/animations.js';
-import { clamp } from '../animation/math.js';
-import { prefersReducedMotion, scrollBehavior } from '../animation/reducedMotion.js';
+import { scrollBehavior } from '../animation/reducedMotion.js';
 import { focusSection } from '../animation/focus.js';
-import useScrollFrame from '../animation/useScrollFrame.js';
 import Button from './Button.jsx';
 import styles from './Hero.module.css';
 
@@ -17,20 +15,6 @@ export const HERO_IMAGE = '/images/hero.webp';
 const HERO_ALT = 'מחשב נייד על שולחן סגול ועל המסך עיצובים של אפליקציה, לידו עציץ ומחברת עם עט';
 
 export default function Hero() {
-  const imageRef = useRef(null);
-  const textRef = useRef(null);
-
-  // התמונה מתקרבת והטקסט עולה, לפי כמה גללנו
-  useScrollFrame(() => {
-    const image = imageRef.current;
-    const text = textRef.current;
-    if (!image || !text) return;
-    const p = prefersReducedMotion() ? 0 : clamp(window.scrollY / (window.innerHeight * heroScroll.distance));
-    image.style.transform = p ? `translateY(${p * heroScroll.imageDrop}px) scale(${1 + p * heroScroll.zoom})` : '';
-    text.style.transform = p ? `translateY(${-p * heroScroll.textLift}px)` : '';
-    text.style.opacity = p ? String(clamp(1 - p * heroScroll.textFade)) : '';
-  });
-
   const scrollToProjects = (event) => {
     event.preventDefault();
     document.getElementById('sites')?.scrollIntoView({ behavior: scrollBehavior() });
@@ -40,11 +24,19 @@ export default function Hero() {
 
   return (
     <section className={styles.hero} id="top">
-      <img ref={imageRef} className={styles.image} src={HERO_IMAGE} alt={HERO_ALT} fetchPriority="high" />
-      <div className={styles.fade} />
+      {/* התמונה וההצללה, על רקע סגול, ארוכות מהפתיח ונעלמות למטה לתוך הקרם */}
+      <div className={styles.media}>
+        <img
+          className={styles.image}
+          src={HERO_IMAGE}
+          alt={HERO_ALT}
+          fetchPriority="high"
+        />
+        <div className={styles.fade} />
+      </div>
 
       <div className={`container ${styles.inner}`}>
-        <div ref={textRef} className={styles.content}>
+        <div className={styles.content}>
           <h1 className={`${styles.title} boom`}>
             {hero.titleLines.map((line) => (
               <span key={line}>{line}</span>

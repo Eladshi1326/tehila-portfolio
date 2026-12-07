@@ -28,15 +28,37 @@ export function drawnLogo(img) {
   };
 }
 
+// הפינות העגולות של מלבן פנימי: עגולה רק פינה שנוגעת בפינה של המלבן החיצוני
+// (שמאל למעלה, ימין למעלה, ימין למטה, שמאל למטה).
+// בטלפון הריבוע הצבעוני למעלה (שתי הפינות העליונות), במחשב הוא בצד ימין (שתי הפינות הימניות)
+function cornerRadii(inner, outer, radius) {
+  const near = (a, b) => Math.abs(a - b) < 3;
+  const left = near(inner.left, outer.left);
+  const right = near(inner.left + inner.width, outer.left + outer.width);
+  const top = near(inner.top, outer.top);
+  const bottom = near(inner.top + inner.height, outer.top + outer.height);
+  const at = (a, b) => (a && b ? radius : 0);
+  return [at(top, left), at(top, right), at(bottom, right), at(bottom, left)];
+}
+
 // החלקים של ריבוע בדף הבית: הריבוע כולו, הריבוע הצבעוני, הטקסטים והלוגו
 export function tileParts(card) {
   const style = getComputedStyle(card);
+  const color = card.querySelector('[data-part="color"]');
+  const cardRect = rectOf(card);
+  const colorRect = rectOf(color);
+  const radius = parseFloat(style.borderTopLeftRadius) || 0;
   return {
-    card: rectOf(card),
-    color: rectOf(card.querySelector('[data-part="color"]')),
+    card: cardRect,
+    color: colorRect,
+    colorRadii: cornerRadii(colorRect, cardRect, radius),
+    // הריבוע הצבעוני בצד של החלק הלבן ובכל הגובה של הכרטיס (כרטיס שוכב במחשב), ולא מעליו (טלפון)
+    colorBeside: colorRect.height >= cardRect.height - 4,
+    // הצבע של הריבוע הצבעוני (צבע המותג)
+    brand: getComputedStyle(color).backgroundColor,
     info: card.querySelector('[data-part="info"]'),
     logo: drawnLogo(card.querySelector('img')),
-    radius: parseFloat(style.borderTopLeftRadius) || 0,
+    radius,
     surface: style.backgroundColor,
   };
 }
@@ -49,6 +71,8 @@ export function introParts(section, width, height) {
     band: { left: 0, top: band.top, width, height: band.height },
     page: { left: 0, top: bandBottom, width, height: Math.max(0, height - bandBottom) },
     logo: drawnLogo(section.querySelector('img')),
+    // הצבע של הפס עצמו: צבע המותג, או הקרם של האתר למותג בהיר מאוד
+    bandColor: getComputedStyle(section).backgroundColor,
     background: getComputedStyle(document.body).backgroundColor,
   };
 }

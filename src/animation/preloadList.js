@@ -1,6 +1,7 @@
 // אילו תמונות נטענות ומתי:
 // 1. מסך הטעינה מחכה רק למה שרואים במסך הראשון:
-//    החלקים של מסך הטעינה ותמונת הפתיח, ואחריהם הלוגואים של הפרויקטים והתמונה של "קצת עליי".
+//    התמונות של מסך הטעינה עצמו (הן נטענות ראשונות, לפני כל דבר אחר) ותמונת הפתיח,
+//    ואחריהם הלוגואים של הפרויקטים והתמונה של "קצת עליי".
 //    אם נכנסו ישר לעמוד פרויקט, גם שלושת המסכים הראשונים של כל מכשיר בהדגמה שלו.
 // 2. כל שאר המסכים נטענים ברקע אחרי מסך הטעינה (ראו preloader.js):
 //    פרויקט שלם אחרי פרויקט שלם, מהפרויקט העליון בדף הבית ועד התחתון,
@@ -10,7 +11,7 @@ import { projects } from '../data/projects.js';
 import { categories } from '../data/categories.js';
 import * as site from '../data/site.js';
 import { HERO_IMAGE } from '../components/Hero.jsx';
-import { DESK, LAYERS } from '../components/loader/loaderScene.js';
+import { loaderImages } from '../components/loader/concept.js';
 
 // כל מחרוזת שנראית כמו נתיב לתמונה
 const IMAGE = /^\/.*\.(webp|png|jpe?g|gif|svg|avif)$/i;
@@ -68,13 +69,13 @@ export function projectFromPath(pathname) {
 // כמה מסכים מכל מכשיר מסך הטעינה מחכה להם כשנכנסים ישר לעמוד פרויקט
 const PROJECT_SCREENS_AWAITED = 3;
 
-// first: מסך הטעינה והפתיח. home: כל מה שרואים בדף הבית (ומסכי הפרויקט שנכנסו אליו).
+// first: התמונות של מסך הטעינה (רק של המסך שנבחר לגודל המסך הזה) ותמונת הפתיח. home: כל מה שרואים בדף הבית (ומסכי הפרויקט שנכנסו אליו).
 // background: כל השאר, לפי הסדר, עם הפרויקט שכל תמונה שייכת לו.
 export function buildPreloadList(pathname = '/') {
   const seen = new Set();
   const unique = (list) => list.filter((src) => src && !seen.has(src) && seen.add(src));
 
-  const first = unique([DESK, ...LAYERS.map((layer) => layer.src), HERO_IMAGE]);
+  const first = unique([...loaderImages(), HERO_IMAGE]);
 
   const current = projects.find((p) => p.id === projectFromPath(pathname));
   const currentScreens = current

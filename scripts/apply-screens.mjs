@@ -10,6 +10,9 @@
 //   { "id": "store", "kind": "site", "desktop": [{ "src", "name" }], "phone": [{ "src", "name" }], "taps": [{ "x", "y" }],
 //     "desktopTaps": [{ "x", "y" }] }
 //   desktopTaps לא חובה: איפה העכבר לוחץ במסכי המחשב (ראו getShow.js).
+//   lengthScale לא חובה: קיצור ההדגמה של הפרויקט (1 רגיל, 0.5 חצי).
+//   peek לא חובה: הצצה בכל דף לפני לחיצה בתפריט, לכל סוג מכשיר, למשל { "laptop": 1.2, "phone": 1.2 }.
+//   step לא חובה (בתוך מסך): true למסך ביניים, כמו תפריט פתוח, שלא מופיע בכל המסכים בסוף.
 //   id לא חובה: אם חסר, לוקחים את שם הקובץ. שדות אחרים (כמו notes) לא נכתבים לאתר.
 // הסקריפט גם מודד את הגודל של כל תמונה (w, h) ומוסיף אותו, כדי שההדגמה תדע מראש אילו דפים ארוכים.
 import fs from 'node:fs';
@@ -59,6 +62,8 @@ const tapOf = (t) => (t && Number.isFinite(t.x) && Number.isFinite(t.y) ? { x: t
 function screen(item, id) {
   if (!item || !item.src) return null;
   const out = { src: item.src, name: item.name || '' };
+  // מסך ביניים (תפריט פתוח וכדומה): עובר הלאה כמו שהוא
+  if (item.step === true) out.step = true;
   const file = path.join(publicDir, item.src.replace(/^\//, ''));
   if (!fs.existsSync(file)) {
     problems.push(`${id}: התמונה לא נמצאה ${item.src}`);
@@ -98,6 +103,13 @@ for (const file of files) {
     taps: (manifest.taps || []).map(tapOf),
   };
   if (Array.isArray(manifest.desktopTaps)) show.desktopTaps = manifest.desktopTaps.map(tapOf);
+  // קיצור ההדגמה של פרויקט עם הרבה מסכים (1 זה רגיל)
+  if (typeof manifest.lengthScale === 'number') show.lengthScale = manifest.lengthScale;
+  // הצצה בכל דף לפני לחיצה בתפריט: רק מספרים חיוביים לכל סוג מכשיר
+  if (manifest.peek && typeof manifest.peek === 'object') {
+    const peek = Object.fromEntries(Object.entries(manifest.peek).filter(([, v]) => typeof v === 'number' && v > 0));
+    if (Object.keys(peek).length) show.peek = peek;
+  }
   if (!show.kind) delete show.kind;
   project.show = show;
   applied.push(`${id} (${show.kind || 'לפי הסקשן'}: ${show.desktop.length} מחשב, ${show.phone.length} טלפון, ${show.taps.filter(Boolean).length} לחיצות${show.desktopTaps ? `, ${show.desktopTaps.filter(Boolean).length} לחיצות מחשב` : ''})`);

@@ -1,18 +1,9 @@
 /* ריבוע פרויקט */
 
-/* העלייה למקום: הריבוע מתחיל נמוך וקטן ושקוף, ועולה כשהוא נכנס למסך */
-.reveal {
-  opacity: 0;
-  transform: translateY(var(--tile-rise, 70px)) scale(var(--tile-scale, 0.9));
-  transition:
-    opacity var(--tile-fade-duration, 700ms) ease,
-    transform var(--tile-rise-duration, 900ms) var(--tile-ease, ease);
-}
+/* העלייה למקום כשהריבוע נכנס למסך מגיעה מ hooks/useReveal.js */
 
-.reveal[data-in='true'] {
-  opacity: 1;
-  transform: none;
-}
+/* טלפון (עד 760): ריבוע עומד, הלוגו למעלה והשם והתיאור מתחתיו.
+   מחשב וטאבלט (מ 761): כרטיס שוכב, הריבוע הצבעוני בצד ימין והשם והתיאור משמאלו (בהמשך הקובץ) */
 
 .tile {
   height: 100%;
@@ -31,24 +22,17 @@
 }
 
 .logoArea {
-  height: 250px;
+  height: 120px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px;
+  padding: 18px;
 }
 
 .logoArea img {
-  max-width: 72%;
-  max-height: 150px;
+  max-width: 78%;
+  max-height: 70px;
   object-fit: contain;
-  /* הלוגו גדל לגודל המלא כשהריבוע עולה */
-  transform: scale(var(--tile-logo-scale, 0.6));
-  transition: transform var(--tile-logo-duration, 1000ms) var(--tile-ease, ease) var(--tile-logo-delay, 250ms);
-}
-
-.reveal[data-in='true'] .logoArea img {
-  transform: none;
 }
 
 .info {
@@ -57,7 +41,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 24px 28px 28px;
+  padding: 12px 14px 16px;
 }
 
 .text {
@@ -65,49 +49,61 @@
 }
 
 .name {
-  margin: 0 0 6px;
-  font-size: 26px;
+  margin: 0 0 4px;
+  font-size: 17px;
   font-weight: 800;
 }
 
 .subtitle {
   margin: 0;
-  font-size: 17px;
+  font-size: 13px;
   color: var(--color-muted);
 }
 
-@media (max-width: 1024px) {
-  .logoArea {
-    height: 200px;
+/* מחשב וטאבלט: כרטיס שוכב. כל הכרטיסים בשורה באותו גובה, והריבוע הצבעוני ממלא את כל הגובה */
+@media (min-width: 761px) {
+  .tile {
+    flex-direction: row;
+    min-height: 128px;
+    border-radius: var(--radius-md);
   }
 
-  .name {
-    font-size: 22px;
+  .tile:hover {
+    transform: translateY(-3px);
   }
-}
 
-@media (max-width: 760px) {
   .logoArea {
-    height: 120px;
-    padding: 18px;
+    flex: 0 0 128px;
+    height: auto;
+    padding: 16px;
+    /* קו דק בצד של הטקסט, כדי שגם ריבוע לבן ייראה כמו ריבוע */
+    box-shadow: inset 1px 0 0 rgba(30, 22, 48, 0.06);
   }
 
   .logoArea img {
-    max-width: 78%;
-    max-height: 70px;
+    max-width: 88%;
+    max-height: 72px;
   }
 
   .info {
-    padding: 12px 14px 16px;
+    min-width: 0;
+    padding: 16px 20px;
   }
 
   .name {
-    font-size: 17px;
     margin-bottom: 4px;
+    font-size: 19px;
+    line-height: 1.3;
   }
 
+  /* התיאור עד שתי שורות */
   .subtitle {
-    font-size: 13px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.45;
   }
-
 }

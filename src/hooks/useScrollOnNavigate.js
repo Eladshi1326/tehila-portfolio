@@ -1,11 +1,13 @@
 // בכל מעבר בין עמודים: אם בכתובת יש שם של סקשן (למשל /#apps) גוללים אליו,
 // ואם אין, חוזרים לראש העמוד.
-// בחזרה מעמוד פרויקט לדף הבית, המעבר עצמו גולל למקום של הריבוע (ואחר כך לסקשן, אם ביקשו).
+// בחזרה מעמוד פרויקט בלי סקשן (כפתור החזרה), המעבר עצמו גולל למקום של הריבוע.
 import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { transitionStore } from '../animation/transitionStore.js';
 import { jumpScroll } from '../animation/jumpScroll.js';
-import { scrollBehavior } from '../animation/reducedMotion.js';
+import { animate } from 'motion/react';
+import { prefersReducedMotion } from '../animation/reducedMotion.js';
+import { scrollToSection } from '../animation/sectionScroll.js';
 import { focusSection } from '../animation/focus.js';
 
 export default function useScrollOnNavigate() {
@@ -19,14 +21,32 @@ export default function useScrollOnNavigate() {
   useLayoutEffect(() => {
     if (transitionStore.get().mode === 'back') return undefined;
     if (hash) {
-      // מחכים רגע קצר שהעמוד יוצג, ואז גוללים לסקשן
+      // מגיעים מעמוד אחר לסקשן: קופצים אליו עוד לפני שהעמוד מוצג, והתוכן מופיע בפייד קצר,
+      // כך שלא רואים את ראש הדף או מקום אחר בדרך
       const id = hash.replace('#', '');
-      const timer = setTimeout(() => {
-        document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior() });
-        // גם הפוקוס של המקלדת עובר לסקשן
-        focusSection(id);
-      }, 60);
-      return () => clearTimeout(timer);
+      scrollToSection(id, { instant: true });
+      const main = document.querySelector('main');
+      const fade = main && !prefersReducedMotion()
+        ? animate(main, { opacity: [0, 1] }, { duration: 0.28, ease: 'easeOut' })
+        : null;
+      // תמונות שנטענות עוד רגע יכולות להזיז את הדף: מתקנים את המקום שוב, אם עוד לא גללו לבד
+      let moved = false;
+      const onUser = () => { moved = true; };
+      window.addEventListener('wheel', onUser, { passive: true });
+      window.addEventListener('touchstart', onUser, { passive: true });
+      window.addEventListener('keydown', onUser);
+      const fix = () => { if (!moved) scrollToSection(id, { instant: true }); };
+      const timers = [setTimeout(fix, 120), setTimeout(fix, 450)];
+      // גם הפוקוס של המקלדת עובר לסקשן
+      focusSection(id);
+      return () => {
+        timers.forEach(clearTimeout);
+        fade?.stop();
+        if (main) main.style.opacity = '';
+        window.removeEventListener('wheel', onUser);
+        window.removeEventListener('touchstart', onUser);
+        window.removeEventListener('keydown', onUser);
+      };
     }
     jumpScroll(0);
     return undefined;

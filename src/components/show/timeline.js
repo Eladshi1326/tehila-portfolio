@@ -32,26 +32,44 @@ export function tapScroll(ratio, sw, sh, tap) {
 // panWeight: כמה גלילה לוקח לעבור על רשת המסכים בסוף, כשהיא גבוהה מהמסך (0 אם היא נכנסת)
 export function buildTimeline(data, ratioOf, screens, panWeight = 0) {
   const segs = [];
-  // כל שלב מתקצר לפי האורך הכללי של ההדגמה (settings.length)
-  const add = (seg, w) => segs.push({ ...seg, w: w * (settings.length ?? 1) });
+  // כל שלב מתקצר לפי האורך הכללי של ההדגמה (settings.length), ולפי הקיצור של הפרויקט עצמו (lengthScale)
+  const scale = (settings.length ?? 1) * (data.lengthScale ?? 1);
+  const add = (seg, w) => segs.push({ ...seg, w: w * scale });
+
+  // איפה כל מכשיר נשאר בדף האחרון שלו (0 למעלה, 1 למטה), בשביל המעבר לטלפון ובשביל הסוף
+  const ends = {};
 
   const addDevice = (dev, key) => {
     const { sw, sh } = screens[key];
     // במחשב: גוללים רק עד שהלחיצה נראית ולא חוזרים למעלה. בטלפון ובעמדה: כל הדף ואז חזרה
     const toTap = !!settings.scrollToTap?.[dev.mode];
+    // הצצה (show.peek): כמה מסכים יורדים בכל דף לפני שחוזרים למעלה אל הלחיצה. 0 זה בלי הצצה
+    const peek = Math.max(0, data.peek?.[dev.mode] || 0);
     dev.screens.forEach((screen, i) => {
       const ratio = ratioOf(screen.src);
       const long = fitOf(ratio, sw, sh) === 'long';
       const hasNext = i < dev.screens.length - 1;
       const tap = hasNext ? dev.taps?.[i] || null : null;
       const extra = long ? sw * ratio - sh : 0;
+      // האם הלחיצה כבר נראית במסך הראשון של הדף (למשל בתפריט שלמעלה)
+      const tapOnTop = long && tap && (tap.y / 100) * sw * ratio <= sh * settings.tapVisible;
       // מאיפה עד איפה הדף נגלל לפני המעבר (0 למעלה, 1 למטה)
       let scrollAt = long ? 1 : 0;
 
-      if (long && tap && toTap) {
+      if (long && peek > 0 && (!tap || tapOnTop)) {
+        // הצצה: הדף יורד קצת כדי להראות שיש בו תוכן, ואם יש לחיצה למעלה הוא חוזר למעלה אליה.
+        // דף בלי לחיצה (האחרון במכשיר) יורד ונשאר שם
+        const to = clamp((peek * sh) / extra);
+        add({ type: 'view', dev: key, i, long: true, to }, scrollWeight((to * extra) / sh));
+        scrollAt = to;
+        if (tap) {
+          const w = clamp(((to * extra) / sh) * settings.seekPerScreen, settings.seekMin, settings.seekMax);
+          add({ type: 'seek', dev: key, i, from: to, to: 0 }, w);
+          scrollAt = 0;
+        }
+      } else if (long && tap && (toTap || peek > 0)) {
         // הלחיצה כבר נראית במסך הראשון: לא גוללים בכלל, רק עצירה קצרה ולחיצה
-        const y = (tap.y / 100) * sw * ratio;
-        scrollAt = y <= sh * settings.tapVisible ? 0 : tapScroll(ratio, sw, sh, tap);
+        scrollAt = tapOnTop ? 0 : tapScroll(ratio, sw, sh, tap);
         const away = (scrollAt * extra) / sh;
         if (away > 0.02) add({ type: 'view', dev: key, i, long: true, to: scrollAt }, scrollWeight(away));
         else {
@@ -64,9 +82,12 @@ export function buildTimeline(data, ratioOf, screens, panWeight = 0) {
         add({ type: 'view', dev: key, i, long: false }, settings.hold);
       }
 
-      if (!hasNext) return;
+      if (!hasNext) {
+        ends[key] = long ? scrollAt : 0;
+        return;
+      }
       // בטלפון ובעמדה: לפני לחיצה בדף ארוך גוללים בחזרה עד שהמקום של הלחיצה נראה במסך
-      if (long && tap && !toTap) {
+      if (long && tap && !toTap && peek <= 0) {
         const to = tapScroll(ratio, sw, sh, tap);
         const screensAway = ((1 - to) * extra) / sh;
         // אם הלחיצה כבר כמעט במקום, לא גוללים בכלל (וגם לא קופצים)
@@ -89,6 +110,7 @@ export function buildTimeline(data, ratioOf, screens, panWeight = 0) {
     addDevice(data.b, 'b');
   }
   if (data.finale) add({ type: 'finale' }, settings.finale);
+  if (data.pair) add({ type: 'pair' }, settings.pair);
   if (data.finale && panWeight > 0) add({ type: 'pan' }, panWeight);
   add({ type: 'tail' }, settings.tail);
 
@@ -98,7 +120,7 @@ export function buildTimeline(data, ratioOf, screens, panWeight = 0) {
     start += seg.w;
     seg.end = start;
   });
-  return { segs, total: start };
+  return { segs, total: start, ends };
 }
 
 // מוצא באיזה שלב אנחנו לפי הגלילה, וכמה התקדמנו בתוכו (0 עד 1)

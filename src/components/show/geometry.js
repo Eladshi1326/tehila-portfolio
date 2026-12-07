@@ -8,7 +8,7 @@ const raise = (H, h) => Math.max(0, H - h) * settings.wideRaise;
 // הגודל של כל מכשיר בתוך האזור (W רוחב, H גובה)
 // w, h: הגודל החיצוני. border: עובי המסגרת. radius: עיגול הפינות.
 // lift: כמה להרים את המכשיר כדי שיהיה מקום לבסיס שלו מתחת
-// aspect (לא חובה, רק למסך מחשב): גובה חלקי רוחב של המסך עצמו, כשלכל המסכים של הפרויקט אותו יחס
+// aspect (לא חובה, רק למסך מחשב ולעמדה): גובה חלקי רוחב של המסך עצמו, כשלכל המסכים של הפרויקט אותו יחס
 export function deviceGeometry(mode, W, H, aspect = 0) {
   if (mode === 'phone') {
     let w = Math.min(settings.phoneMaxWidth, W * 0.52);
@@ -31,8 +31,15 @@ export function deviceGeometry(mode, W, H, aspect = 0) {
     let h = Math.min(settings.kioskMaxHeight, H * 0.8);
     let w = h * 0.6;
     if (w > W * 0.8) { w = W * 0.8; h = w / 0.6; }
+    const borderOf = (ww) => Math.max(10, Math.round(ww * 0.04));
+    // אם לכל המסכים אותו יחס (למשל 9:16), המסך של העמדה מקבל בדיוק את היחס הזה,
+    // כדי שהפס התחתון של המסכים (עם הכפתורים) לא ייחתך
+    if (aspect >= 1.4 && aspect <= 2.1) {
+      w = (h - 2 * borderOf(w)) / aspect + 2 * borderOf(w);
+      w = (h - 2 * borderOf(w)) / aspect + 2 * borderOf(w);
+    }
     const stand = Math.min(H * 0.12, 64);
-    return { w, h, border: Math.max(10, Math.round(w * 0.04)), radius: 22, lift: stand / 2, stand };
+    return { w, h, border: borderOf(w), radius: 22, lift: stand / 2, stand };
   }
   // laptop
   let w = Math.min(settings.laptopMaxWidth, W * 0.86);
@@ -102,4 +109,41 @@ export function finaleLayout(count, aspect, W, H) {
     positions.push({ x, y: y + arc, rot });
   }
   return { cardW, cardH, positions, pan };
+}
+
+// דף נחיתה בסוף ההדגמה: הלפטופ והטלפון אחד ליד השני (במסך צר הטלפון עולה קצת על הפינה של הלפטופ).
+// הלפטופ מימין, הטלפון משמאל. x ו y הם המרכז של כל מכשיר ביחס למרכז האזור, בפיקסלים.
+// phoneH: הגובה של הטלפון, שלפיו המכשיר של ההדגמה מתכווץ אל המקום שלו
+export function pairLayout(W, H) {
+  const narrow = W < 600;
+  // הטלפון בגובה המסך של הלפטופ (במסך צר קצת יותר גבוה), והרוחב שלו לפי הגובה
+  const phoneOfLaptop = narrow ? 1.02 : 0.92;
+  const pwPerLw = (0.64 * phoneOfLaptop) / 2.05;
+  // במסך רחב יש רווח בין המכשירים, במסך צר הטלפון עולה על הלפטופ בחלק מהרוחב שלו
+  const gap = narrow ? 0 : 56;
+  const overlap = narrow ? 0.42 : 0;
+  // הבסיס של הלפטופ רחב מהמסך שלו (1.14), אז גם הוא נכנס לחשבון כדי שלא ייחתך בצד
+  const baseW = 1.14;
+  let lw = Math.min(settings.laptopMaxWidth * 0.82, (W * 0.94 - gap) / (baseW + pwPerLw * (1 - overlap)));
+  if (lw * 0.64 > H * 0.74) lw = (H * 0.74) / 0.64;
+  const lh = lw * 0.64;
+  const ph = lh * phoneOfLaptop;
+  const pw = ph / 2.05;
+  const groupW = lw * baseW + gap + pw * (1 - overlap);
+  const laptop = {
+    w: lw,
+    h: lh,
+    border: Math.max(6, Math.round(lw * 0.013)),
+    radius: Math.max(8, lw * 0.018),
+    x: groupW / 2 - (lw * baseW) / 2,
+    y: -7,
+  };
+  // התחתית של הטלפון בקו התחתית של המסך של הלפטופ (במסך צר קצת מתחתיה)
+  const phone = {
+    h: ph,
+    w: pw,
+    x: -(groupW / 2 - pw / 2),
+    y: laptop.y + lh / 2 - ph / 2 + (narrow ? lh * 0.08 : 0),
+  };
+  return { laptop, phone };
 }

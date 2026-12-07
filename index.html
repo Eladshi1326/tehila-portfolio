@@ -10,8 +10,43 @@
     <meta property="og:image" content="/images/hero.webp" />
     <meta name="theme-color" content="#24163A" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href="/fonts/heebo-900-hebrew.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/heebo-400-hebrew.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- הגופן בעברית (קובץ אחד לכל העוביים, ראו src/styles/fonts.css) -->
+    <link rel="preload" href="/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- מסך הטעינה (רק בכניסה הראשונה בכל ביקור): כבר מהציור הראשון הרקע בצבע של מסך הטעינה, בלי הבזק לבן,
+         והתמונות שלו מתחילות להיטען לפני כל דבר אחר. התנאי והרשימה זהים ל src/data/animations.js
+         (loader.desktopQuery) ול src/components/loader/concept.js, אם משנים שם צריך לשנות גם כאן -->
+    <script>
+      (function () {
+        try {
+          if (sessionStorage.getItem('tehila-loader-seen') === '1') return;
+        } catch (e) {}
+        var desktop = window.matchMedia('(min-width: 900px) and (min-aspect-ratio: 1001/1000)').matches;
+        var portrait = window.matchMedia('(orientation: portrait)').matches;
+        document.documentElement.setAttribute('data-boot', desktop ? 'canvas' : 'wall');
+        var tiles = [portrait ? 'tehila-m' : 'tehila-d', 'site2', 'site3', 'site4', 'resp', 'system', 'landing', 'app', 'app2', 'app3', 'app4', 'resp-m'];
+        var list = desktop ? ['/images/hero.webp'] : tiles.map(function (n) { return '/images/loader/w-' + n + '.webp'; });
+        list.forEach(function (src) {
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'image';
+          link.href = src;
+          document.head.appendChild(link);
+        });
+        // הספרות והאותיות באנגלית של מסך הטעינה
+        var font = document.createElement('link');
+        font.rel = 'preload';
+        font.as = 'font';
+        font.type = 'font/woff2';
+        font.crossOrigin = '';
+        font.href = '/fonts/heebo-latin.woff2';
+        document.head.appendChild(font);
+      })();
+    </script>
+    <style>
+      html[data-boot='canvas'] { background: #f1edf6; }
+      html[data-boot='wall'] { background: #120b1d radial-gradient(120% 90% at 50% 55%, #24163a 0%, #170e26 55%, #0d0815 100%) no-repeat fixed; }
+      html[data-boot] body { background: transparent; }
+    </style>
   </head>
   <body>
     <div id="root"></div>
