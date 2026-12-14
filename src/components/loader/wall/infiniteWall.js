@@ -103,6 +103,15 @@ export function createInfiniteWall(root, hooks) {
   };
 
   const size = () => [root.clientWidth, root.clientHeight];
+  // העותק של הדף האמיתי שמופיע בקיר במקום המסך של האתר שלה (ראו wallBuild.js)
+  w.ownCopy = (vw, vh) => {
+    try {
+      return hooks.makeShot(vw, vh);
+    } catch {
+      return null;
+    }
+  };
+
   const makeShot = () => {
     w.shot = hooks.makeShot(w.vw, w.vh);
     w.shot.box.style.opacity = '0';

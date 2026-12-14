@@ -73,7 +73,8 @@ export function render(w, t) {
     if (w.shot) {
       const box = w.shot.box.style;
       box.transform = done ? 'none' : `scale(${(ww / vw).toFixed(5)})`;
-      box.opacity = done ? '1' : easeCam(segTo(f, w.D_FIN, w.D_FIN + 0.35)).toFixed(3);
+      // המסך שלה בקיר כבר מציג את אותו עותק של הדף, אז העותק בגודל מלא מופיע מיד, בלי מעבר שרואים בו הבדל
+      box.opacity = '1';
     }
   } else el.final.style.visibility = 'hidden';
   el.final.classList.toggle(s.done, done);

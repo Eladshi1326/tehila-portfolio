@@ -79,6 +79,16 @@ export function buildWall(w, vw, vh) {
         img.alt = '';
         img.decoding = 'async';
         card.appendChild(img);
+        // האתר שלה: במקום תמונה קבועה, עותק של הדף האמיתי בגודל המסך הזה בדיוק, כך שבצלילה לא רואים
+        // שום שינוי כשהעותק בגודל מלא מחליף אותו (התמונה נשארת מתחת, למקרה שהעותק לא נוצר)
+        if (it.n === own && w.ownCopy) {
+          const copy = w.ownCopy(vw, vh);
+          if (copy) {
+            copy.box.style.transform = `scale(${(cw / vw).toFixed(5)})`;
+            card.appendChild(copy.box);
+            card.classList.add(s.ready);
+          }
+        }
         track.appendChild(card);
         cards.push({ el: card, top, h: it.h, own: it.n === own, n: it.n });
       });

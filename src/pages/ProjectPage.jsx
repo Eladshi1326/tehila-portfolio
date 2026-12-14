@@ -23,7 +23,7 @@ export default function ProjectPage() {
 
   // המסכים של הפרויקט הזה עוברים לראש התור של הטעינה ברקע
   useEffect(() => {
-    if (project) prioritizeProject(project.id);
+    if (project) prioritizeProject(project.id, true);
   }, [project]);
 
   useEffect(() => {

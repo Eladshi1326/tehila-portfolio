@@ -93,5 +93,16 @@ export function buildPreloadList(pathname = '/') {
   ordered.forEach((p) => add(p, [...showDevices(p).flat(), ...collect(p)]));
 
   // heavy: מסכים מתוך home שלא כדאי לפענח מראש (הם יכולים להיות ארוכים מאוד)
-  return { first, home, background, heavy: new Set([...currentScreens, ...showStarts]) };
+  // המסכים הראשונים של ההדגמות לא יורדים כולם בבת אחת: הם עומדים בראש התור של הטעינה ברקע (כמה במקביל),
+  // כך שפרויקט שנכנסים אליו יכול לעקוף אותם (ראו preloader.js)
+  const startItems = projectsInHomeOrder().flatMap((p) => firstScreens(p).map((src) => ({ src, project: p.id })))
+    .filter((item) => !currentScreens.includes(item.src));
+  const startSet = new Set(startItems.map((item) => item.src));
+  return {
+    first,
+    home: home.filter((src) => !startSet.has(src)),
+    starts: startItems,
+    background,
+    heavy: new Set(currentScreens),
+  };
 }

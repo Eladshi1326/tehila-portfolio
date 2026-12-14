@@ -8,6 +8,15 @@ import { buildPreloadList } from './preloadList.js';
 
 // כל תמונה שהתחלנו לטעון: מצב, התמונה עצמה (שומרים אותה כדי שהדפדפן לא יזרוק אותה) ומי מחכה לה
 const images = new Map();
+// מי מחכה לתמונה שעוד לא התחילה לרדת (היא בתור של הטעינה ברקע)
+const waiters = new Map();
+
+// הבטחה שמתקיימת כשהתמונה נטענה, בלי להתחיל לטעון אותה עכשיו
+function whenLoaded(src) {
+  const known = images.get(src);
+  if (known) return known.promise;
+  return new Promise((resolve) => waiters.set(src, [...(waiters.get(src) || []), resolve]));
+}
 
 // טוען תמונה אחת (פעם אחת בלבד). ההבטחה תמיד מתקיימת: true אם נטענה, false אם נכשלה.
 // decode: לפענח מראש, רק לתמונות קטנות שמופיעות מיד
@@ -33,6 +42,11 @@ export function loadImage(src, decode = false) {
     if (!decode && img.complete && img.naturalWidth > 0) entry.status = 'done';
   });
   images.set(src, entry);
+  const waiting = waiters.get(src);
+  if (waiting) {
+    waiters.delete(src);
+    entry.promise.then((ok) => waiting.forEach((resolve) => resolve(ok)));
+  }
   return entry.promise;
 }
 
@@ -47,14 +61,15 @@ let state = null;
 // מתחיל לטעון את מה שמסך הטעינה מחכה לו (פעם אחת בלבד, גם אם קוראים לזה שוב)
 export function startPreload(pathname) {
   if (state) return state;
-  const { first, home, background, heavy } = buildPreloadList(pathname);
+  const { first, home, background, heavy, starts } = buildPreloadList(pathname);
   state = {
     firstTotal: first.length,
     firstDone: 0,
-    homeTotal: home.length,
+    homeTotal: home.length + starts.length,
     homeDone: 0,
     failed: [],
-    background,
+    // המסכים הראשונים של ההדגמות בראש התור, ואחריהם כל השאר
+    background: [...starts, ...background.filter((item) => !starts.some((s) => s.src === item.src))],
   };
   const count = (group) => (src) => (ok) => {
     state[group] += 1;
@@ -62,10 +77,16 @@ export function startPreload(pathname) {
   };
   // החלקים של מסך הטעינה קודם, ורק אחריהם כל השאר
   const firstDone = Promise.all(first.map((src) => loadImage(src, true).then(count('firstDone')(src))));
-  // ready: הכל ממה שמסך הטעינה מחכה לו נטען (הטעינה ברקע לא מתחרה בזה)
-  state.ready = firstDone.then(() => Promise.all(
+  // essentials: מה שרואים בדף הבית עצמו. הטעינה ברקע מתחילה מיד אחרי זה
+  state.essentials = firstDone.then(() => Promise.all(
     home.map((src) => loadImage(src, !heavy.has(src)).then(count('homeDone')(src))),
   ));
+  // ready: גם המסך הראשון של כל הדגמה נטען (מסך הטעינה מחכה לזה, עד הזמן המקסימלי שלו).
+  // הם יורדים דרך התור של הטעינה ברקע, כמה במקביל, ולא כולם בבת אחת
+  state.ready = Promise.all([
+    state.essentials,
+    ...starts.map(({ src }) => whenLoaded(src).then(count('homeDone')(src))),
+  ]);
   // כל השאר מתחיל לרדת ברקע ברגע ש ready מתקיים (ראו startBackground), בלי לחכות לסוף מסך הטעינה
   startBackground(pathname);
   return state;
@@ -114,7 +135,8 @@ export function holdBackground() {
 // מריץ את התור: לכל היותר כמה תמונות במקביל, לפי הסדר
 function pump() {
   if (!queue || holds > 0) return;
-  const limit = settings.backgroundParallel || 3;
+  // בזמן מסך הטעינה יותר במקביל (אין עוד מה שמתחרה ברשת), ואחריו פחות
+  const limit = document.documentElement.dataset.loading ? settings.loaderParallel || 6 : settings.backgroundParallel || 3;
   while (running < limit && queue.length) {
     const { src } = queue.shift();
     if (images.has(src)) continue;
@@ -133,15 +155,16 @@ export function startBackground(pathname = window.location.pathname) {
   queue = list.filter((item) => !images.has(item.src));
   if (pending) prioritizeProject(pending);
   watchTiles();
-  // בחיבור איטי: מתחילים רק אחרי שכל מה שרואים במסך הראשון נטען
-  if (state) state.ready.then(pump);
+  // בחיבור איטי: מתחילים רק אחרי שמה שרואים בדף הבית נטען
+  if (state) state.essentials.then(pump);
   else pump();
 }
 
 let pending = null;
 
-// המסכים של פרויקט אחד עוברים לראש התור (כשמצביעים על הריבוע שלו או נכנסים לעמוד שלו)
-export function prioritizeProject(id) {
+// המסכים של פרויקט אחד עוברים לראש התור (כשמצביעים על הריבוע שלו או נכנסים לעמוד שלו).
+// now: נכנסו לעמוד של הפרויקט, אז המסכים שלו מתחילים לרדת מיד, בלי לחכות לשום דבר אחר
+export function prioritizeProject(id, now = false) {
   if (!id) return;
   if (!queue) {
     // הטעינה ברקע עוד לא התחילה: נזכרים בזה כשהיא תתחיל
@@ -151,8 +174,8 @@ export function prioritizeProject(id) {
   const mine = queue.filter((item) => item.project === id);
   if (!mine.length) return;
   queue = [...mine, ...queue.filter((item) => item.project !== id)];
-  if (!state) pump();
-  else state.ready.then(pump);
+  if (!state || now) pump();
+  else state.essentials.then(pump);
 }
 
 // מצביעים על ריבוע של פרויקט בדף הבית או נוגעים בו: המסכים שלו נטענים ראשונים

@@ -35,6 +35,8 @@
         var desktop = window.matchMedia('(min-width: 900px) and (min-aspect-ratio: 1001/1000)').matches || /Android/i.test(navigator.userAgent);
         var portrait = window.matchMedia('(orientation: portrait)').matches;
         document.documentElement.setAttribute('data-boot', desktop ? 'canvas' : 'wall');
+        // כבר מעכשיו מסומן שמסך הטעינה פעיל, כך שכפתור הנגישות (שנטען בנפרד) לא יופיע לרגע לפניו
+        document.documentElement.setAttribute('data-loading', 'true');
         var tiles = [portrait ? 'tehila-m' : 'tehila-d', 'site2', 'site3', 'site4', 'resp', 'system', 'landing', 'app', 'app2', 'app3', 'app4', 'resp-m'];
         var list = desktop ? ['/images/hero.webp'] : tiles.map(function (n) { return '/images/loader/w-' + n + '.webp'; });
         list.forEach(function (src) {
@@ -58,6 +60,8 @@
       html[data-boot='canvas'] { background: #f1edf6; }
       html[data-boot='wall'] { background: #120b1d radial-gradient(120% 90% at 50% 55%, #24163a 0%, #170e26 55%, #0d0815 100%) no-repeat fixed; }
       html[data-boot] body { background: transparent; }
+      /* כפתור הנגישות מוסתר עד שמסך הטעינה נגמר, גם אם הוא נטען לפני שאר העיצוב של האתר */
+      html[data-loading] #a11y-widget-host, html[data-loading] #a11y-widget-root { visibility: hidden; }
       /* עד שמסך הטעינה מתחיל לצייר, האתר שמאחוריו לא מוצג בכלל (אחרת רואים לרגע את הפתיח והתמונה שלו) */
       html[data-boot] #root > :not([role='status']) { visibility: hidden; }
     </style>
