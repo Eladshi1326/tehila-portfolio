@@ -52,8 +52,11 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* בעותק הטקסטים של הפתיח כבר מופיעים במקומם */
-.shot :global(.boom) {
+/* בעותק הטקסטים של הפתיח כבר מופיעים במקומם.
+   גם כל מה שמופיע בגלילה (data-reveal): העותק נעשה ברגע אחד, ואם באותו רגע משהו עוד חיכה להופיע
+   (בטלפון אמיתי זה קורה), הוא היה נשאר בעותק מוסתר ומוזז, ואז בצלילה הדף נראה קופץ */
+.shot :global(.boom),
+.shot :global([data-reveal]) {
   opacity: 1 !important;
   transform: none !important;
   transition: none !important;
