@@ -84,6 +84,7 @@ export function buildWall(w, vw, vh) {
         if (it.n === own && w.ownCopy) {
           const copy = w.ownCopy(vw, vh);
           if (copy) {
+            copy.box.dataset.ownCopy = '';
             copy.box.style.transform = `scale(${(cw / vw).toFixed(5)})`;
             card.appendChild(copy.box);
             card.classList.add(s.ready);
