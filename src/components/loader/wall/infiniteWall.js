@@ -112,10 +112,8 @@ export function createInfiniteWall(root, hooks) {
     }
   };
 
-  // העותק במסך שלה בקיר מתחדש כל שנייה, ופעם אחרונה כשהצלילה מתחילה. בטלפון אמיתי הדף מתחת
-  // ממשיך להסתדר אחרי שמסך הטעינה כבר התחיל (גובה המסך, גופנים, אנימציות), ועותק ישן היה נשאר
-  // עם הסידור הקודם, ואז בצלילה הדף נראה קופץ
-  let lastCopy = 0;
+  // העותק במסך שלה בקיר נוצר מחדש פעם אחת, ברגע שהאתר מוכן והצלילה מתחילה, כך שהוא נוצר באותו רגע
+  // ומאותו מצב של הדף כמו העותק בגודל מלא שמחליף אותו בסוף
   const refreshOwnCopies = () => {
     for (const c of w.cols || []) {
       for (const k of c.cards) {
@@ -125,8 +123,11 @@ export function createInfiniteWall(root, hooks) {
         if (!copy) continue;
         copy.box.dataset.ownCopy = '';
         copy.box.style.transform = old ? old.style.transform : `scale(${(k.el.offsetWidth / w.vw).toFixed(5)})`;
-        k.el.appendChild(copy.box);
-        old?.remove();
+        if (old) {
+          // העותק החדש נכנס מתחת לישן, והישן יורד רק כשהתמונות של החדש מוכנות, כדי שלא יהיה אף פריים בלי תמונה
+          k.el.insertBefore(copy.box, old);
+          copy.ready.then(() => old.remove());
+        } else k.el.appendChild(copy.box);
       }
     }
   };
@@ -149,10 +150,6 @@ export function createInfiniteWall(root, hooks) {
     const t = (time - t0) / 1000;
     const dt = Math.min(0.1, Math.max(0, t - now));
     now = t;
-    if (w.readyAt === null && t - lastCopy > 1) {
-      lastCopy = t;
-      if (t > 0.5) refreshOwnCopies();
-    }
     if (w.readyAt === null) {
       // מתרחקים בהדרגה לכיוון החלק של התמונות שכבר מוכנות (אחרי הזמן המקסימלי: עד הסוף בכל מקרה),
       // בקצב רך ולא יותר מהר מ ZOOM_MAX בשנייה, והקיר מאיץ יחד עם ההתרחקות

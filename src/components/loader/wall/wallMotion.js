@@ -87,7 +87,6 @@ export function computeFin(w) {
       ov.dataset.planted = '';
       ov.style.transform = `scale(${(c.w / w.vw).toFixed(5)})`;
       ov.style.opacity = '0';
-      ov.style.willChange = 'opacity';
     } else {
       // רק אם אי אפשר ליצור עותק של הדף: התמונה הקבועה
       ov = document.createElement('img');
