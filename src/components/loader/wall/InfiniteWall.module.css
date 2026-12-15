@@ -64,7 +64,9 @@
   opacity: 1;
 }
 
-.card img {
+/* רק התמונה של המסך עצמו (ילד ישיר). בלי זה הכלל תפס גם את התמונות שבתוך העותק של הדף האמיתי,
+   ואז התמונה של הפתיח נחתכה בקיר אחרת מאשר בדף עצמו, וזזה ברגע הצלילה */
+.card > img {
   display: block;
   width: 100%;
   height: 100%;
@@ -73,7 +75,7 @@
   object-position: 50% 0;
 }
 
-.card img.plant {
+.card > img.plant {
   will-change: opacity;
 }
 

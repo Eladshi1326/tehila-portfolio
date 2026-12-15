@@ -168,8 +168,10 @@ export function createInfiniteWall(root, hooks) {
       w.pR = w.lastLoop;
       w.tauR = w.tau;
       w.readyAt = t;
-      computeFin(w);
+      // קודם הטקסטים של הפתיח מופיעים בדף האמיתי, ורק אז נוצרים כל העותקים שלו (גם זה שהקיר נוחת עליו),
+      // כך שכולם נוצרים באותו רגע ומאותו מצב של הדף
       hooks.onFinale();
+      computeFin(w);
       refreshOwnCopies();
       makeShot();
     }

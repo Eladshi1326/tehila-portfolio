@@ -77,11 +77,25 @@ export function computeFin(w) {
   const T = Math.min(tLand, (3 * D) / v0);
   w.fin = { offR, wR, D, T, card: pick.k, plant: !pick.k.own };
   if (w.fin.plant) {
-    const ov = document.createElement('img');
-    ov.src = WALL.src(c.own);
-    ov.alt = '';
-    ov.className = s.plant;
-    ov.style.cssText = 'position:absolute;left:0;top:0;opacity:0';
+    // המסך שהקיר נוחת עליו הופך לאתר שלה: עותק חי של הדף האמיתי, בדיוק כמו במסך שלה בקיר וכמו העותק
+    // בגודל מלא שמחליף אותו בצלילה. (פעם הודבקה כאן תמונה קבועה של האתר, שצולמה במסך בגובה אחר,
+    // ולכן בטלפון הכותרת ישבה נמוך יותר, הכפתור נחתך, והדף קפץ ברגע שהעותק האמיתי החליף אותה)
+    const copy = w.ownCopy ? w.ownCopy(w.vw, w.vh) : null;
+    let ov;
+    if (copy) {
+      ov = copy.box;
+      ov.dataset.planted = '';
+      ov.style.transform = `scale(${(c.w / w.vw).toFixed(5)})`;
+      ov.style.opacity = '0';
+      ov.style.willChange = 'opacity';
+    } else {
+      // רק אם אי אפשר ליצור עותק של הדף: התמונה הקבועה
+      ov = document.createElement('img');
+      ov.src = WALL.src(c.own);
+      ov.alt = '';
+      ov.className = s.plant;
+      ov.style.cssText = 'position:absolute;left:0;top:0;opacity:0';
+    }
     pick.k.el.appendChild(ov);
     w.fin.ov = ov;
   }
